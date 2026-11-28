@@ -189,7 +189,6 @@ public final class SodiumIntegration implements ConfigEntryPoint {
                             .setBinding(v->ConfigManager.get().zoom.scrollSeconds=v/100d,()->(int)Math.round(ConfigManager.get().zoom.scrollSeconds*100))
                             .setDefaultValue(12).setRange(0,150,1)
                             .setValueFormatter(v->Component.literal(String.format(java.util.Locale.ROOT,"%.2f s",v/100d)))))
-                    .addOptionGroup(b.createOptionGroup().setName(Component.translatable("heu.text.transicoes_f3437")))
                     .addOptionGroup(b.createOptionGroup().setName(Component.translatable("heu.text.controle_do_mouse_76013"))
                         .addOption(b.createIntegerOption(id("zoom_speed"))
                 .setName(Component.translatable("heu.text.velocidade_do_mouse_a9e6a"))
