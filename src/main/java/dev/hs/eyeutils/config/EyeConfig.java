@@ -2,7 +2,7 @@ package dev.hs.eyeutils.config;
 
 /** All settings are client-side. Existing v0.1 pet preferences remain readable. */
 public final class EyeConfig {
-    public int schemaVersion = 13;
+    public int schemaVersion = 14;
     public NightVision nightVision = new NightVision();
     public PetVision petVision = new PetVision();
     public Zoom zoom = new Zoom();
@@ -52,6 +52,7 @@ public final class EyeConfig {
         public double fadeInSeconds = 0.25;
         public double fadeOutSeconds = 0.50;
         public java.util.List<dev.hs.eyeutils.features.ZoomTimeline.Point> zoomInTimeline, zoomOutTimeline, scrollTimeline;
+        public dev.hs.eyeutils.features.ZoomSections.Plan zoomInSections, zoomOutSections;
         public double accelerationFraction = .25;
         public double decelerationFraction = .35;
         public java.util.List<dev.hs.eyeutils.features.SpeedCurve.Point> speedCurve = dev.hs.eyeutils.features.SpeedCurve.ramps(.25,.35);
@@ -182,6 +183,17 @@ public final class EyeConfig {
         zoom.zoomInTimeline=dev.hs.eyeutils.features.ZoomTimeline.normalize(zoom.zoomInTimeline);
         zoom.zoomOutTimeline=dev.hs.eyeutils.features.ZoomTimeline.normalize(zoom.zoomOutTimeline);
         zoom.scrollTimeline=dev.hs.eyeutils.features.ZoomTimeline.normalize(zoom.scrollTimeline);
+        // Legacy timelines remain exact until the user edits a section. New plans own their duration.
+        if(zoom.zoomInSections!=null){
+            zoom.zoomInSections=dev.hs.eyeutils.features.ZoomSections.normalize(zoom.zoomInSections);
+            zoom.fadeInSeconds=dev.hs.eyeutils.features.ZoomSections.duration(zoom.zoomInSections);
+            zoom.zoomInTimeline=dev.hs.eyeutils.features.ZoomSections.compile(zoom.zoomInSections);
+        }
+        if(zoom.zoomOutSections!=null){
+            zoom.zoomOutSections=dev.hs.eyeutils.features.ZoomSections.normalize(zoom.zoomOutSections);
+            zoom.fadeOutSeconds=dev.hs.eyeutils.features.ZoomSections.duration(zoom.zoomOutSections);
+            zoom.zoomOutTimeline=dev.hs.eyeutils.features.ZoomSections.compile(zoom.zoomOutSections);
+        }
         // Existing active orbital sessions with vanilla WASD get the corrected behavior once.
         // The preference remains editable after migration.
         if(schemaVersion<12 && orbitCamera.enabled)orbitCamera.cameraRelativeMovement=true;
@@ -216,7 +228,7 @@ public final class EyeConfig {
         hud.activeY = limit(hud.activeY, 0, 1, .96);
         hud.foodX = limit(hud.foodX, 0, 1, .5);
         hud.foodY = limit(hud.foodY, 0, 1, .78);
-        schemaVersion = 13;
+        schemaVersion = 14;
     }
     private static double limit(double n, double min, double max, double fallback) {
         if (!Double.isFinite(n)) n = fallback;

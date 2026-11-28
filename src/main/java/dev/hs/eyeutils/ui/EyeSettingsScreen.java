@@ -95,7 +95,7 @@ public final class EyeSettingsScreen extends Screen {
                     toggle(0,1,tr("heu.text.zoom_na_mao_c8ddd"),()->cfg.zoom.affectHand,v->cfg.zoom.affectHand=v);
                     toggle(0,2,tr("heu.text.sem_balanco_no_zoom_0caab"),()->cfg.zoom.reduceBob,v->cfg.zoom.reduceBob=v);
                     slider(1,0,tr("heu.text.transicao_scroll_s_70d97"),()->cfg.zoom.scrollSeconds,v->cfg.zoom.scrollSeconds=v,0,1.5);
-                    addButton(rx,start+step,w,tr("heu.curve.editor"),b->minecraft.gui.setScreen(new ZoomCurveScreen(this)));
+
                 } else {
                 toggle(0,0,tr("heu.text.ativar_zoom_c97f2"),()->cfg.zoom.enabled,v->cfg.zoom.enabled=v);
                 select(0,1,()->tr("heu.text.tecla_4f254")+act(cfg.zoom.activation),b->{cfg.zoom.activation=other(cfg.zoom.activation);cfg.zoom.active=false;});
@@ -105,8 +105,7 @@ public final class EyeSettingsScreen extends Screen {
                 slider(1,0,tr("heu.text.passo_relativo_0_25_25_0e048"),()->cfg.zoom.scrollStep,v->cfg.zoom.scrollStep=v,.05,1);
                 slider(1,1,tr("heu.text.velocidade_mouse_893aa"),()->cfg.zoom.cameraSpeed,v->cfg.zoom.cameraSpeed=v,.1,3);
                 slider(1,2,tr("heu.text.suavidade_mouse_8f707"),()->cfg.zoom.cameraSmoothing,v->cfg.zoom.cameraSmoothing=v,0,.95);
-                slider(1,3,tr("heu.text.fade_in_s_59a51"),()->cfg.zoom.fadeInSeconds,v->cfg.zoom.fadeInSeconds=v,0,3);
-                slider(1,4,tr("heu.text.fade_out_s_4520c"),()->cfg.zoom.fadeOutSeconds,v->cfg.zoom.fadeOutSeconds=v,0,3);
+                addButton(rx,start+3*step,w,tr("heu.curve.editor"),b->minecraft.gui.setScreen(new ZoomCurveScreen(this)));
                 }
             }
             case CAMERAS -> {
@@ -178,8 +177,8 @@ public final class EyeSettingsScreen extends Screen {
             }
             case KEYS -> {
                 addButton(0,start,w*2+6,tr("heu.text.abrir_os_atalhos_do_minecraft_72ca7"),b->minecraft.gui.setScreen(new KeyBindsScreen(this,minecraft.options)));
-                addButton(0,start+step,w*2+6,tr("heu.text.k_menu_n_noturna_p_pets_z_zoom_91307"),b->minecraft.gui.setScreen(new KeyBindsScreen(this,minecraft.options)));
-                addButton(0,start+2*step,w*2+6,tr("heu.text.v_fov_c_fixa_b_livre_g_cinema_0fc31"),b->minecraft.gui.setScreen(new KeyBindsScreen(this,minecraft.options)));
+
+
                 addButton(0,start+3*step,w*2+6,tr("heu.config.transfer"),b->minecraft.gui.setScreen(new ConfigTransferScreen(this)));
                 addButton(0,start+4*step,w*2+6,tr("heu.text.recarregar_configuracoes_c3e7e"),b->{
                     FreeCameraFeature.setEnabled(minecraft,false);

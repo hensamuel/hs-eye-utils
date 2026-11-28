@@ -11,6 +11,29 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 /** Only known vanilla containers: unknown storage implementations may enforce additional permissions. */
 public final class ContainerInspection {
     private ContainerInspection(){}
+    /** Only vanilla storage vehicles and owned, chest-equipped equines. No loot generation or menu opening. */
+    public static ContainerReading readEntity(ServerPlayer player,net.minecraft.world.entity.Entity entity){
+        if(entity.isRemoved()||entity.isInvisible()||!BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace().equals("minecraft")||!player.level().mayInteract(player,entity.blockPosition()))return ContainerReading.NONE;
+        var slots=new ArrayList<ContainerReading.Slot>();int size;
+        if(entity instanceof net.minecraft.world.entity.vehicle.ContainerEntity vehicle){
+            if(vehicle.getContainerLootTable()!=null||!vehicle.stillValid(player))return ContainerReading.NONE;
+            size=vehicle.getContainerSize();
+            if(size<1||size>ContainerReading.MAX_SLOTS)return ContainerReading.NONE;
+            var stacks=vehicle.getItemStacks();
+            if(stacks.size()<size)return ContainerReading.NONE;
+            for(int i=0;i<size;i++)addSlot(slots,i,stacks.get(i));
+        }else if(entity instanceof net.minecraft.world.entity.animal.equine.AbstractChestedHorse horse){
+            var owner=horse.getOwnerReference();
+            if(!horse.hasChest()||!horse.isTamed()||owner==null||!owner.getUUID().equals(player.getUUID()))return ContainerReading.NONE;
+            size=horse.getInventoryColumns()*3;
+            if(size<1||size>ContainerReading.MAX_SLOTS)return ContainerReading.NONE;
+            for(int i=0;i<size;i++){var access=horse.getSlot(500+i);if(access==null)return ContainerReading.NONE;addSlot(slots,i,access.get());}
+        }else return ContainerReading.NONE;
+        return new ContainerReading(size,slots);
+    }
+    private static void addSlot(ArrayList<ContainerReading.Slot> slots,int i,net.minecraft.world.item.ItemStack stack){
+        if(stack!=null&&!stack.isEmpty())slots.add(new ContainerReading.Slot(i,BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(),stack.getCount()));
+    }
     private static boolean allowed(BaseContainerBlockEntity c,ServerPlayer player){
         if(c.isLocked()||!c.canOpen(player)||!c.stillValid(player))return false;
         // Do not call getItem on an ungenerated loot container (which can unpack loot).

@@ -113,6 +113,26 @@ public final class LocalInspectProviders {
                 out.add(new Line(tame?tr("heu.text.dono_desconhecido_c1491"):tr("heu.text.nao_domesticado_8544a"),INFO));
             }
         }
+        if(entity instanceof LivingEntity living){
+            var type=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+            String id=type.getPath();
+            boolean equine=entity instanceof AbstractHorse;
+            if(type.getNamespace().equals("minecraft")&&(equine||java.util.Set.of("nautilus","zombie_nautilus","happy_ghast","pig","strider").contains(id))){
+                var speed=living.getAttribute(id.equals("happy_ghast")?net.minecraft.world.entity.ai.attributes.Attributes.FLYING_SPEED:net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+                if(speed!=null){
+                    double v=speed.getValue();
+                    if(equine)out.add(new Line(tr("heu.mount.speed_estimate",String.format(java.util.Locale.ROOT,"%.2f",v*42.16)),INFO));
+                    else out.add(new Line(tr("heu.mount.speed_attribute",String.format(java.util.Locale.ROOT,"%.3f",v)),INFO));
+                }
+                if(equine||id.endsWith("nautilus")){
+                    var jump=living.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH);
+                    if(jump!=null){double j=jump.getValue();
+                        if(equine&&!id.startsWith("camel"))out.add(new Line(tr("heu.mount.jump_estimate",String.format(java.util.Locale.ROOT,"%.2f",Math.max(0,-.1817584952*j*j*j+3.689713992*j*j+2.128599134*j-.343930367)))),INFO));
+                        else out.add(new Line(tr("heu.mount.jump_attribute",String.format(java.util.Locale.ROOT,"%.3f",j)),INFO));
+                    }
+                }
+            }
+        }
         if(detailed)out.add(new Line(tr("heu.text.tipo_c80be")+entity.getType().getDescription().getString(),INFO));
     }
 }

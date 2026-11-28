@@ -2,9 +2,9 @@
 
 [English](#english) | [Releases](https://github.com/hensamuel/hs-eye-utils/releases)
 
-Mod de utilidades visuais, câmera e HUD para Minecraft Java 26.3 com Fabric. Sodium é opcional. A versão atual é **0.12.1-dev**, experimental.
+Mod de utilidades visuais, câmera e HUD para Minecraft Java 26.3 com Fabric. Sodium é opcional. A versão atual é **0.12.2-dev**, experimental.
 
-Correções desta versão: [0.12.1-dev](docs/CHANGELOG-0.12.1-dev.md).
+Correções desta versão: [0.12.2-dev](docs/CHANGELOG-0.12.2-dev.md).
 
 ## Funcionalidades
 

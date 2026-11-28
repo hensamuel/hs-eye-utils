@@ -376,5 +376,13 @@
   "heu.timeline.hint": "Pulsa el punto final de un tramo.",
   "heu.timeline.start": "Presionar",
   "heu.timeline.target": "Zoom objetivo",
-  "heu.timeline.end": "Vista normal"
+  "heu.timeline.end": "Vista normal",
+  "heu.timeline.divider": "Agregar divisor",
+  "heu.timeline.fader": "Agregar fader",
+  "heu.timeline.section_time": "Tiempo del tramo",
+  "heu.timeline.drag_hint": "Arrastra divisores (arriba) y faders (abajo)",
+  "heu.mount.speed_estimate": "Velocidad estimada: %s b/s",
+  "heu.mount.speed_attribute": "Atributo de velocidad: %s",
+  "heu.mount.jump_estimate": "Salto estimado: %s bloques",
+  "heu.mount.jump_attribute": "Fuerza de salto: %s"
 }

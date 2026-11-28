@@ -18,8 +18,17 @@ public final class InspectClient {
     private static long lastRequest,lastResponse;
     private static List<MachineReading> lines=List.of();
     private static ContainerReading inventory=ContainerReading.NONE;
+    private static net.minecraft.world.entity.Entity entityTarget;
+    private static ContainerReading entityInventory=ContainerReading.NONE;
+    private static long entityResponse;
+    private static int entityFirst,entityAccepted;
     private InspectClient(){}
     public static void register(){
+        ClientPlayNetworking.registerGlobalReceiver(InspectProtocol.EntityResponse.TYPE,(response,context)->{
+            var mc=context.client();
+            if(mc.level!=world||entityTarget==null||entityTarget.getId()!=response.entityId()||!(mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit)||hit.getEntity()!=entityTarget||response.serial()<entityFirst||response.serial()<=entityAccepted||response.serial()>serial)return;
+            entityAccepted=response.serial();entityInventory=ContainerReading.decode(response.slots());entityResponse=System.nanoTime();
+        });
         ClientPlayNetworking.registerGlobalReceiver(InspectProtocol.Response.TYPE,(response,context)->{
             Minecraft mc=context.client();
             if(mc.level!=world || target==null || !target.equals(response.pos()) || response.serial()<firstSerial || response.serial()<=acceptedSerial || response.serial()>serial)return;
@@ -32,10 +41,19 @@ public final class InspectClient {
     public static void tick(Minecraft mc){
         var config=ConfigManager.get();
         boolean valid=mc.level!=null&&mc.player!=null&&mc.gui.screen()==null&&!mc.gui.hud.isHidden()
-            &&config.inspector.enabled&&config.inspector.blocks&&(config.inspector.showMachineData||config.inspector.showContainers)
+            &&config.inspector.enabled&&(config.inspector.blocks||config.inspector.entities)&&(config.inspector.showMachineData||config.inspector.showContainers)
             &&(!dev.hs.eyeutils.compat.ModCompat.POLICY.fixed()||!config.freeCamera.enabled)&&!config.orbitCamera.enabled&&!config.cinematic.enabled
             &&!(config.inspector.hideWithJade&&net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jade"));
-        if(!valid || !(mc.hitResult instanceof BlockHitResult hit) || hit.getType()!=HitResult.Type.BLOCK || !ClientPlayNetworking.canSend(InspectProtocol.Request.TYPE)){
+        if(valid&&config.inspector.entities&&config.inspector.showContainers&&(!config.inspector.containersOnShift||mc.options.keyShift.isDown())&&mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult eh&&ClientPlayNetworking.canSend(InspectProtocol.EntityRequest.TYPE)){
+            var e=eh.getEntity();
+            if(!(e instanceof net.minecraft.world.entity.vehicle.ContainerEntity||e instanceof net.minecraft.world.entity.animal.equine.AbstractChestedHorse)){clear();return;}
+            if(world!=mc.level||entityTarget!=e){clear();world=mc.level;entityTarget=e;entityFirst=serial+1;entityAccepted=serial;}
+            long now=System.nanoTime();
+            if(now-lastRequest>=300_000_000L){lastRequest=now;ClientPlayNetworking.send(new InspectProtocol.EntityRequest(e.getId(),++serial));}
+            return;
+        }
+        if(entityTarget!=null)clear();
+        if(!valid || !config.inspector.blocks || !(mc.hitResult instanceof BlockHitResult hit) || hit.getType()!=HitResult.Type.BLOCK || !ClientPlayNetworking.canSend(InspectProtocol.Request.TYPE)){
             clear();return;
         }
         var state=mc.level.getBlockState(hit.getBlockPos());
@@ -58,7 +76,12 @@ public final class InspectClient {
         if(world!=mc.level||!pos.equals(target)||System.nanoTime()-lastResponse>1_000_000_000L||!(mc.hitResult instanceof BlockHitResult hit)||!pos.equals(hit.getBlockPos())||hit.getDirection()!=targetFace||mc.level.getBlockState(pos)!=targetState)return ContainerReading.NONE;
         return inventory;
     }
+    public static ContainerReading inventory(Minecraft mc,net.minecraft.world.entity.Entity entity){
+        if(world!=mc.level||entityTarget!=entity||entity.isRemoved()||entity.isInvisible()||!(mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit)||hit.getEntity()!=entity||System.nanoTime()-entityResponse>1_000_000_000L)return ContainerReading.NONE;
+        return entityInventory;
+    }
     private static void clear(){
+        entityTarget=null;entityInventory=ContainerReading.NONE;entityResponse=0;
         if(target!=null||world!=null)serial++;
         world=null;target=null;targetState=null;targetFace=null;lines=List.of();inventory=ContainerReading.NONE;lastResponse=0;
         // Keep global request spacing even when rapidly switching targets.

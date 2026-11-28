@@ -16,6 +16,23 @@ import java.util.WeakHashMap;
 public final class InspectServer implements ModInitializer {
     private final Map<ServerPlayer,Long> lastRequest=new WeakHashMap<>();
     @Override public void onInitialize(){
+        PayloadTypeRegistry.serverboundPlay().register(InspectProtocol.EntityRequest.TYPE,InspectProtocol.EntityRequest.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(InspectProtocol.EntityResponse.TYPE,InspectProtocol.EntityResponse.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(InspectProtocol.EntityRequest.TYPE,(request,context)->{
+            var player=context.player();long now=System.nanoTime();Long previous=lastRequest.get(player);
+            if(previous!=null&&now-previous<200_000_000L)return;lastRequest.put(player,now);
+            if(player.isSpectator()||!ServerPlayNetworking.canSend(player,InspectProtocol.EntityResponse.TYPE))return;
+            boolean allowed=Boolean.parseBoolean(System.getProperty("hs_eye_utils.inspect.containers",Boolean.toString(!context.server().isDedicatedServer())));
+            if(!allowed)return;
+            var level=player.level();double reach=Math.min(8,Math.max(0,player.entityInteractionRange()));
+            var eye=player.getEyePosition();var delta=player.getViewVector(1).scale(reach);var end=eye.add(delta);
+            var block=level.clip(new ClipContext(eye,end,ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,player));
+            double max=block.getType()==HitResult.Type.BLOCK?eye.distanceToSqr(block.getLocation()):reach*reach;
+            var hit=net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(player,eye,end,player.getBoundingBox().expandTowards(delta).inflate(1),e->!e.isSpectator()&&e.isPickable()&&!e.isInvisible(),max);
+            if(hit==null||hit.getEntity().getId()!=request.entityId()||eye.distanceToSqr(hit.getLocation())>max)return;
+            var preview=ContainerInspection.readEntity(player,hit.getEntity());
+            ServerPlayNetworking.send(player,new InspectProtocol.EntityResponse(request.entityId(),request.serial(),preview.encode()));
+        });
         PayloadTypeRegistry.serverboundPlay().register(InspectProtocol.Request.TYPE,InspectProtocol.Request.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(InspectProtocol.Response.TYPE,InspectProtocol.Response.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(InspectProtocol.Request.TYPE,(request,context)->{

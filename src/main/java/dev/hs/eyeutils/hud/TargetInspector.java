@@ -67,7 +67,10 @@ public final class TargetInspector {
         if((dev.hs.eyeutils.compat.ModCompat.POLICY.fixed()&&cfg.freeCamera.enabled)||cfg.orbitCamera.enabled||cfg.cinematic.enabled)return;
         Panel panel=read(mc,c);if(panel==null)return;
         var inventory=dev.hs.eyeutils.inspect.ContainerReading.NONE;
-        if(c.showContainers&&(!c.containersOnShift||mc.options.keyShift.isDown())&&mc.hitResult instanceof BlockHitResult b)inventory=InspectClient.inventory(mc,b.getBlockPos());
+        if(c.showContainers&&(!c.containersOnShift||mc.options.keyShift.isDown())){
+            if(mc.hitResult instanceof BlockHitResult b)inventory=InspectClient.inventory(mc,b.getBlockPos());
+            else if(mc.hitResult instanceof EntityHitResult e)inventory=InspectClient.inventory(mc,e.getEntity());
+        }
         int columns=Math.min(9,Math.max(1,(g.guiWidth()-12)/18));
         int gridHeight=inventory.size()>0?14+18*((inventory.size()+columns-1)/columns):0;
         panel=trim(panel,Math.max(34,g.guiHeight()-gridHeight));

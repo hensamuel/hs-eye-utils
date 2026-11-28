@@ -19,7 +19,7 @@ def test_json_valid():
         text = p.read_text(encoding='utf-8').replace('${version}', '0.10.0-dev')
         json.loads(text)
     sample = json.loads(source('docs/hs-eye-utils.example.json'))
-    assert sample['schemaVersion'] == 13
+    assert sample['schemaVersion'] == 14
 
 
 def test_server_optional_and_sodium_optional():

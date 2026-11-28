@@ -376,5 +376,13 @@
   "heu.timeline.hint": "Click a segment endpoint to edit.",
   "heu.timeline.start": "Press",
   "heu.timeline.target": "Target zoom",
-  "heu.timeline.end": "Normal view"
+  "heu.timeline.end": "Normal view",
+  "heu.timeline.divider": "Add divider",
+  "heu.timeline.fader": "Add fader",
+  "heu.timeline.section_time": "Section time",
+  "heu.timeline.drag_hint": "Drag dividers (above) and faders (below)",
+  "heu.mount.speed_estimate": "Estimated speed: %s b/s",
+  "heu.mount.speed_attribute": "Speed attribute: %s",
+  "heu.mount.jump_estimate": "Estimated jump: %s blocks",
+  "heu.mount.jump_attribute": "Jump strength: %s"
 }
