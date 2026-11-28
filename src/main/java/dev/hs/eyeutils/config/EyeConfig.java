@@ -2,7 +2,7 @@ package dev.hs.eyeutils.config;
 
 /** All settings are client-side. Existing v0.1 pet preferences remain readable. */
 public final class EyeConfig {
-    public int schemaVersion = 11;
+    public int schemaVersion = 12;
     public NightVision nightVision = new NightVision();
     public PetVision petVision = new PetVision();
     public Zoom zoom = new Zoom();
@@ -51,7 +51,9 @@ public final class EyeConfig {
         public double transitionSeconds = 0.16;
         public double fadeInSeconds = 0.08;
         public double fadeOutSeconds = 0.20;
-        public java.util.List<dev.hs.eyeutils.features.SpeedCurve.Point> speedCurve = dev.hs.eyeutils.features.SpeedCurve.defaults();
+        public double accelerationFraction = .25;
+        public double decelerationFraction = .35;
+        public java.util.List<dev.hs.eyeutils.features.SpeedCurve.Point> speedCurve = dev.hs.eyeutils.features.SpeedCurve.ramps(.25,.35);
     }
     public static final class FieldOfView { public boolean enabled = false; public float degrees = 110f; }
     public static final class FreeCamera {
@@ -170,7 +172,12 @@ public final class EyeConfig {
         }
         zoom.fadeInSeconds = limit(zoom.fadeInSeconds, 0, 3, 0.08);
         zoom.fadeOutSeconds = limit(zoom.fadeOutSeconds, 0, 3, 0.20);
-        zoom.speedCurve=dev.hs.eyeutils.features.SpeedCurve.normalize(zoom.speedCurve);
+        zoom.accelerationFraction=limit(zoom.accelerationFraction,0,.5,.25);
+        zoom.decelerationFraction=limit(zoom.decelerationFraction,0,.5,.35);
+        zoom.speedCurve=dev.hs.eyeutils.features.SpeedCurve.ramps(zoom.accelerationFraction,zoom.decelerationFraction);
+        // Existing active orbital sessions with vanilla WASD get the corrected behavior once.
+        // The preference remains editable after migration.
+        if(schemaVersion<12 && orbitCamera.enabled)orbitCamera.cameraRelativeMovement=true;
         if (!Float.isFinite(fov.degrees)) fov.degrees = 110;
         fov.degrees = Math.clamp(fov.degrees, 30, 170);
         if (freeCamera.activation == null) freeCamera.activation = Activation.TOGGLE;
@@ -202,7 +209,7 @@ public final class EyeConfig {
         hud.activeY = limit(hud.activeY, 0, 1, .96);
         hud.foodX = limit(hud.foodX, 0, 1, .5);
         hud.foodY = limit(hud.foodY, 0, 1, .78);
-        schemaVersion = 11;
+        schemaVersion = 12;
     }
     private static double limit(double n, double min, double max, double fallback) {
         if (!Double.isFinite(n)) n = fallback;

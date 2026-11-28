@@ -114,7 +114,7 @@ public final class EyeSettingsScreen extends Screen {
                 } else delegated(0,0,ModCompat.POLICY.fixedProvider());
                 toggle(1,0,tr("heu.text.camera_livre_b_23b7a"),()->cfg.orbitCamera.enabled,v->OrbitCameraFeature.setEnabled(minecraft,v));
                 select(1,1,()->tr("heu.text.atalho_b_dfb63")+act(cfg.orbitCamera.activation),b->cfg.orbitCamera.activation=other(cfg.orbitCamera.activation));
-                toggle(1,2,tr("heu.text.wasd_relativo_5196f"),()->cfg.orbitCamera.cameraRelativeMovement,v->cfg.orbitCamera.cameraRelativeMovement=v);
+                toggle(1,2,tr("heu.orbit.face_wasd"),()->cfg.orbitCamera.cameraRelativeMovement,v->cfg.orbitCamera.cameraRelativeMovement=v);
                 slider(1,3,tr("heu.text.distancia_fbf15"),()->cfg.orbitCamera.distance,v->cfg.orbitCamera.distance=v,2,100);
                 slider(0,4,tr("heu.text.mouse_orbital_b6a13"),()->cfg.orbitCamera.mouseSpeed,v->cfg.orbitCamera.mouseSpeed=v,.1,3);
                 slider(1,4,tr("heu.text.suavidade_f2667"),()->cfg.orbitCamera.mouseSmoothing,v->cfg.orbitCamera.mouseSmoothing=v,0,.95);

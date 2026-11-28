@@ -21,6 +21,12 @@ public class SpeedCurveTest {
                 near(Math.hypot(input[0],input[1]),1);
                 near(Optics.angleDelta(heading,Optics.movementYaw(player,input[0],input[1])),0);
             }
+        var ramp=SpeedCurve.ramps(.25,.35);
+        check(ramp.size()==4);near(ramp.get(1).time(),.25);near(ramp.get(2).time(),.65);
+        near(SpeedCurve.progress(SpeedCurve.ramps(0,0),.37),.37);
+        near(SpeedCurve.progress(SpeedCurve.ramps(.5,.5),.5),.5);
+        near(SpeedCurve.progress(SpeedCurve.ramps(.5,0),.25),1d/12);
+        near(SpeedCurve.progress(SpeedCurve.ramps(0,.5),.75),11d/12);
         System.out.println("PASS speed curve: endpoints, integration, monotonicity, invalid data and interrupted zoom");
     }
 }

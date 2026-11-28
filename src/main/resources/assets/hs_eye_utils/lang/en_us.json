@@ -293,7 +293,7 @@
   "heu.enum.low": "Low",
   "heu.enum.front": "Front",
   "heu.enum.custom": "Custom",
-  "heu.curve.editor": "Zoom curves",
+  "heu.curve.editor": "Zoom transition",
   "heu.curve.in": "Zoom in",
   "heu.curve.out": "Zoom out",
   "heu.curve.hint": "Drag the two handles to edit the curve",
@@ -340,5 +340,16 @@
   "heu.curve.point": "Point",
   "heu.curve.accelerate": "speeds up",
   "heu.curve.decelerate": "slows down",
-  "heu.curve.constant": "steady"
+  "heu.curve.constant": "steady",
+  "heu.zoom.press": "On press",
+  "heu.zoom.release": "On release",
+  "heu.zoom.scroll": "On scroll",
+  "heu.zoom.acceleration": "Initial acceleration",
+  "heu.zoom.deceleration": "Final deceleration",
+  "heu.zoom.duration": "Animation durations",
+  "heu.zoom.phases": "Phases (% of total time)",
+  "heu.zoom.preview": "Animation speed — preview",
+  "heu.zoom.steady": "Steady",
+  "heu.orbit.face_wasd": "Face WASD direction",
+  "heu.orbit.face_wasd.tip": "Turns the player toward camera-relative WASD; off uses vanilla movement."
 }

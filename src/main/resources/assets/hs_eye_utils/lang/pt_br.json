@@ -293,7 +293,7 @@
   "heu.enum.low": "Baixa",
   "heu.enum.front": "Frontal",
   "heu.enum.custom": "Personalizada",
-  "heu.curve.editor": "Curvas do zoom",
+  "heu.curve.editor": "Transição do zoom",
   "heu.curve.in": "Entrada",
   "heu.curve.out": "Saída",
   "heu.curve.hint": "Arraste os dois pontos para ajustar a curva",
@@ -340,5 +340,16 @@
   "heu.curve.point": "Ponto",
   "heu.curve.accelerate": "acelera",
   "heu.curve.decelerate": "desacelera",
-  "heu.curve.constant": "constante"
+  "heu.curve.constant": "constante",
+  "heu.zoom.press": "Ao pressionar",
+  "heu.zoom.release": "Ao soltar",
+  "heu.zoom.scroll": "Ao rolar",
+  "heu.zoom.acceleration": "Aceleração inicial",
+  "heu.zoom.deceleration": "Desaceleração final",
+  "heu.zoom.duration": "Duração de cada animação",
+  "heu.zoom.phases": "Fases (% do tempo total)",
+  "heu.zoom.preview": "Velocidade da animação — prévia",
+  "heu.zoom.steady": "Estável",
+  "heu.orbit.face_wasd": "Virar com WASD",
+  "heu.orbit.face_wasd.tip": "Orienta o jogador na direção de WASD em relação à câmera; desligado usa movimento vanilla."
 }

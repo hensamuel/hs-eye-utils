@@ -9,6 +9,17 @@ public final class SpeedCurve {
     public record Point(double time, double speed) {}
     public static final int MAX_POINTS=32;
     public static List<Point> defaults(){return List.of(new Point(0,.2),new Point(.5,.9),new Point(1,.1));}
+    /** Ramp durations are fractions of the full transition, each at most one half. */
+    public static List<Point> ramps(double acceleration,double deceleration){
+        double a=Double.isFinite(acceleration)?Optics.clamp(acceleration,0,.5):.25;
+        double d=Double.isFinite(deceleration)?Optics.clamp(deceleration,0,.5):.35;
+        var points=new ArrayList<Point>();
+        points.add(new Point(0,a>0?0:1));
+        if(a>0)points.add(new Point(a,1));
+        if(1-d>a&&d>0)points.add(new Point(1-d,1));
+        points.add(new Point(1,d>0?0:1));
+        return List.copyOf(points);
+    }
     public static List<Point> normalize(List<Point> input){
         var points=new TreeMap<Double,Double>();
         if(input!=null)for(Point p:input){
