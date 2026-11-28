@@ -39,14 +39,14 @@ public final class ZoomCurveScreen extends Screen {
         if(e.x()<left-6||e.x()>left+graphW+6||e.y()<top-6||e.y()>top+graphH+6)return super.mouseClicked(e,doubleClick);
         int nearest=-1;double best=7;
         for(int i=0;i<points.size();i++){var p=points.get(i);double d=Math.hypot(e.x()-px(p.time()),e.y()-py(p.speed()));if(d<best){best=d;nearest=i;}}
-        if(e.button()==1){if(nearest>0&&nearest<points.size()-1&&points.size()>2){points.remove(nearest);save();}return true;}
-        if(e.button()!=0)return false;
-        if(nearest<0){if(points.size()>=SpeedCurve.MAX_POINTS-2)return true;double x=Optics.clamp((e.x()-left)/graphW,.001,.999);nearest=1;while(nearest<points.size()-1&&points.get(nearest).time()<x)nearest++;if(x-points.get(nearest-1).time()<.001||points.get(nearest).time()-x<.001)return true;points.add(nearest,new Point(x,.5));}
-        drag=nearest;move(e);return true;
+        if(e.button()==3){if(nearest>0&&nearest<points.size()-1&&points.size()>2){points.remove(nearest);save();}return true;}
+        if(e.button()!=1)return false;
+        if(nearest<0){if(points.size()>=SpeedCurve.MAX_POINTS)return true;double x=Optics.clamp((e.x()-left)/graphW,.001,.999);nearest=1;while(nearest<points.size()-1&&points.get(nearest).time()<x)nearest++;if(x-points.get(nearest-1).time()<.001||points.get(nearest).time()-x<.001)return true;points.add(nearest,new Point(x,.5));}
+        drag=nearest;setDragging(true);move(e);return true;
     }
     private void move(MouseButtonEvent e){double x=Optics.clamp((e.x()-left)/graphW,0,1),y=Optics.clamp((top+graphH-e.y())/graphH,0,1);if(drag==0)x=0;else if(drag==points.size()-1)x=1;else x=Optics.clamp(x,points.get(drag-1).time()+.001,points.get(drag+1).time()-.001);points.set(drag,new Point(x,y));}
     @Override public boolean mouseDragged(MouseButtonEvent e,double dx,double dy){if(drag>=0){move(e);return true;}return super.mouseDragged(e,dx,dy);}
-    @Override public boolean mouseReleased(MouseButtonEvent e){if(drag>=0){drag=-1;save();return true;}return super.mouseReleased(e);}
+    @Override public boolean mouseReleased(MouseButtonEvent e){if(drag>=0){drag=-1;setDragging(false);save();return true;}return super.mouseReleased(e);}
     @Override public boolean isPauseScreen(){return false;}
     @Override public void onClose(){save();minecraft.gui.setScreen(parent);}
 }
