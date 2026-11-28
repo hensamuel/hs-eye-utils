@@ -237,8 +237,25 @@ def test_v0100_features():
     assert 'CameraProfilesScreen' in (JAVA/'ui/EyeSettingsScreen.java').read_text()
     assert json.loads((RES/'fabric.mod.json').read_text())['license']=='Unlicense'
 
+def test_v0131_fixed_camera_vanilla_input():
+    fixed=(JAVA/'features/FreeCameraFeature.java').read_text()
+    keyboard=(JAVA/'mixin/KeyboardInputMixin.java').read_text()
+    mouse=(JAVA/'mixin/MouseHandlerMixin.java').read_text()
+    orbit=(JAVA/'features/OrbitCameraFeature.java').read_text()
+    # Fixed mode may override camera pose only; it must never rotate the player or remap WASD.
+    assert 'move.accept(anchor)' in fixed and 'rotate.accept(yaw, pitch)' in fixed
+    for forbidden in ('movementYaw(', 'relativeInput(', '.setYRot(', '.setXRot(', '.setYHeadRot(', '.setYBodyRot(', 'walking(Minecraft', 'Vec2 movement('):
+        assert forbidden not in fixed, forbidden
+    assert 'FreeCameraFeature' not in keyboard
+    assert 'OrbitCameraFeature.movement(mc,original)' in keyboard
+    assert 'if(adjusted==original)return;' in keyboard
+    assert 'hs$fixedWalking' not in mouse and 'FreeCameraFeature.walking' not in mouse
+    assert 'hs$orbitCaptured=OrbitCameraFeature.active(minecraft)' in mouse
+    assert 'if(!active(mc)||!ConfigManager.get().orbitCamera.cameraRelativeMovement' in orbit
+    assert 'moving=false;return input;' in orbit
+
 if __name__=='__main__':
     for func in [test_json_valid,test_server_optional_and_sodium_optional,test_mixins_present,
-                 test_pets_local_and_selected,test_cameras,test_zoom_hud_and_menu,test_v04_routes_and_hud,test_v06_inspector_and_assets,test_v061_inspector,test_v07_inspect_pipeline,test_v071_language_camera_and_zoom,test_v081_pet_asset_and_compat,test_v082_dual_menu_and_icons,test_v090_compatibility_and_saturation_art,test_v0100_features]:
+                 test_pets_local_and_selected,test_cameras,test_zoom_hud_and_menu,test_v04_routes_and_hud,test_v06_inspector_and_assets,test_v061_inspector,test_v07_inspect_pipeline,test_v071_language_camera_and_zoom,test_v081_pet_asset_and_compat,test_v082_dual_menu_and_icons,test_v090_compatibility_and_saturation_art,test_v0100_features,test_v0131_fixed_camera_vanilla_input]:
         func();print('PASS',func.__name__)
     print('Static checks passed. This is NOT a Gradle build or Minecraft runtime test.')
