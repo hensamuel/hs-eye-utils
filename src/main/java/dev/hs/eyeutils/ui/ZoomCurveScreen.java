@@ -1,54 +1,77 @@
 package dev.hs.eyeutils.ui;
-
 import static dev.hs.eyeutils.i18n.Lang.tr;
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.hs.eyeutils.config.ConfigManager;
-import dev.hs.eyeutils.features.SpeedCurve;
+import dev.hs.eyeutils.features.ZoomTimeline;
+import dev.hs.eyeutils.features.ZoomTimeline.Point;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import java.util.*;
 import java.util.function.DoubleSupplier;
 import java.util.function.DoubleConsumer;
-
-/** The graph is a read-only preview; all five settings use vanilla sliders. */
+/** A horizontal keyframe timeline with independently editable in/out/scroll segments. */
 public final class ZoomCurveScreen extends Screen {
     private final Screen parent;
-    public ZoomCurveScreen(Screen parent){super(Component.translatable("heu.curve.editor"));this.parent=parent;}
+    private int mode=0,selected=1,left,w,lineY;
+    private ArrayList<Point> points;
+    private Button remove,add;
+    public ZoomCurveScreen(Screen parent){super(Component.translatable("heu.timeline.title"));this.parent=parent;load();}
+    private void load(){var c=ConfigManager.get().zoom;points=new ArrayList<>(ZoomTimeline.normalize(mode==0?c.zoomInTimeline:mode==1?c.zoomOutTimeline:c.scrollTimeline));selected=Math.min(1,points.size()-1);}
+    private void save(){var c=ConfigManager.get().zoom;var list=List.copyOf(points);if(mode==0)c.zoomInTimeline=list;else if(mode==1)c.zoomOutTimeline=list;else c.scrollTimeline=list;ConfigManager.save();}
+    private double duration(){var c=ConfigManager.get().zoom;return mode==0?c.fadeInSeconds:mode==1?c.fadeOutSeconds:c.scrollSeconds;}
+    private void duration(double v){var c=ConfigManager.get().zoom;if(mode==0)c.fadeInSeconds=v;else if(mode==1)c.fadeOutSeconds=v;else c.scrollSeconds=v;ConfigManager.save();}
+    private void refresh(){save();rebuildWidgets();}
     @Override protected void init(){
-        var c=ConfigManager.get().zoom;
-        int w=Math.min(340,width-24),x=(width-w)/2,half=(w-4)/2;
-        slider(x,26,w,"heu.zoom.press",()->c.fadeInSeconds,v->c.fadeInSeconds=v,3,true);
-        slider(x,48,w,"heu.zoom.release",()->c.fadeOutSeconds,v->c.fadeOutSeconds=v,3,true);
-        slider(x,70,w,"heu.zoom.scroll",()->c.scrollSeconds,v->c.scrollSeconds=v,1.5,true);
-        slider(x,105,half,"heu.zoom.acceleration",()->c.accelerationFraction,v->c.accelerationFraction=v,.5,false);
-        slider(x+half+4,105,w-half-4,"heu.zoom.deceleration",()->c.decelerationFraction,v->c.decelerationFraction=v,.5,false);
-        addRenderableWidget(Button.builder(Component.translatable("heu.curve.done"),b->onClose()).bounds(width/2-60,height-24,120,20).build());
+        w=Math.min(380,width-24);left=(width-w)/2;lineY=57;
+        String[] labels={"heu.zoom.press","heu.zoom.release","heu.zoom.scroll"};
+        for(int i=0;i<3;i++){final int m=i;Button b=button(left+i*w/3,16,w/3-2,labels[i],()->{save();mode=m;load();rebuildWidgets();});b.active=i!=mode;}
+        int half=(w-4)/2;int y=height<188?70:78;
+        lineY=height<188?49:57;
+        int step=height<188?20:22;
+        slider(left,y,w,"heu.timeline.duration",this::duration,this::duration,mode==2?1.5:3,1000,true);
+        slider(left,y+step,half,"heu.timeline.time",()->points.get(selected).time(),v->change(v,points.get(selected).progress(),points.get(selected).fade()),1,100,false).active=selected<points.size()-1;
+        slider(left+half+4,y+step,w-half-4,"heu.timeline.progress",()->points.get(selected).progress(),v->change(points.get(selected).time(),v,points.get(selected).fade()),1,100,false).active=selected<points.size()-1;
+        slider(left,y+2*step,w,"heu.timeline.fade",()->points.get(selected).fade(),v->change(points.get(selected).time(),points.get(selected).progress(),v),1,100,false);
+        add=button(left,y+3*step,half,"heu.curve.add",this::insert);add.active=points.size()<ZoomTimeline.MAX_POINTS;
+        remove=button(left+half+4,y+3*step,w-half-4,"heu.curve.remove",()->{if(selected<points.size()-1){points.remove(selected);selected=Math.min(selected,points.size()-1);refresh();}});remove.active=selected<points.size()-1;
+        button(left,height-23,half,"heu.curve.reset",()->{points=new ArrayList<>(ZoomTimeline.defaults());selected=1;refresh();});
+        button(left+half+4,height-23,w-half-4,"heu.curve.done",this::onClose);
     }
-    private void slider(int x,int y,int w,String key,DoubleSupplier get,DoubleConsumer set,double max,boolean milliseconds){
-        addRenderableWidget(new AbstractSliderButton(x,y,w,20,Component.empty(),get.getAsDouble()/max){
+    private Button button(int x,int y,int width,String key,Runnable action){return addRenderableWidget(Button.builder(Component.translatable(key),b->action.run()).bounds(x,y,width,20).build());}
+    private AbstractSliderButton slider(int x,int y,int width,String key,DoubleSupplier get,DoubleConsumer set,double max,int scale,boolean ms){
+        return addRenderableWidget(new AbstractSliderButton(x,y,width,20,Component.empty(),get.getAsDouble()/max){
             {updateMessage();}
-            @Override protected void updateMessage(){
-                long n=Math.round(value*max*(milliseconds?1000:100));
-                setMessage(Component.literal(tr(key)+": "+n+(milliseconds?" ms":"%")));
-            }
-            @Override protected void applyValue(){
-                double scale=milliseconds?1000:100;
-                double next=Math.round(value*max*scale)/scale;
-                set.accept(next);ConfigManager.save();updateMessage();
-            }
+            @Override protected void updateMessage(){setMessage(Component.literal(tr(key)+": "+Math.round(get.getAsDouble()*scale)+(ms?" ms":"%")));}
+            @Override protected void applyValue(){set.accept(Math.round(value*max*scale)/(double)scale);updateMessage();}
         });
     }
+    private void change(double t,double p,double fade){Point a=points.get(selected-1),b=selected<points.size()-1?points.get(selected+1):null;
+        if(b==null){t=1;p=1;}else{double gap=Math.min(.001,(b.time()-a.time())/3);t=Math.clamp(t,a.time()+gap,b.time()-gap);p=Math.clamp(p,a.progress(),b.progress());}
+        points.set(selected,new Point(t,p,Math.clamp(fade,0,1)));save();
+    }
+    private void insert(){if(points.size()>=ZoomTimeline.MAX_POINTS)return;Point a=points.get(selected-1),b=points.get(selected);if(b.time()-a.time()<.002)return;
+        points.add(selected,new Point((a.time()+b.time())/2,(a.progress()+b.progress())/2,b.fade()));refresh();}
+    private int px(double t){return left+5+(int)Math.round((w-10)*t);}
+    @Override public boolean mouseClicked(MouseButtonEvent e,boolean dbl){
+        if(e.button()==InputConstants.MOUSE_BUTTON_LEFT&&Math.abs(e.y()-lineY)<=10&&e.x()>=left&&e.x()<=left+w){
+            int best=1;double dist=Double.MAX_VALUE;for(int i=1;i<points.size();i++){double d=Math.abs(e.x()-px(points.get(i).time()));if(d<dist){best=i;dist=d;}}
+            selected=best;rebuildWidgets();return true;}
+        return super.mouseClicked(e,dbl);
+    }
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float dt){
-        super.extractRenderState(g,mx,my,dt);
-        g.centeredText(font,tr("heu.curve.editor"),width/2,5,0xFFFFFFFF);
-        g.centeredText(font,tr("heu.zoom.duration"),width/2,16,0xFFCCCCCC);
-        g.centeredText(font,tr("heu.zoom.phases"),width/2,94,0xFFCCCCCC);
-        var c=ConfigManager.get().zoom;
-        g.centeredText(font,tr("heu.zoom.steady")+": "+Math.round((1-c.accelerationFraction-c.decelerationFraction)*100)+"%",width/2,129,0xFFCCAAFF);
-        g.centeredText(font,tr("heu.zoom.explain_start"),width/2,141,0xFFCCCCCC);
-        g.centeredText(font,tr("heu.zoom.explain_end"),width/2,152,0xFFCCCCCC);
+        super.extractRenderState(g,mx,my,dt);g.centeredText(font,tr("heu.timeline.title"),width/2,4,0xFFCCAAFF);
+        g.centeredText(font,tr(mode==1?"heu.timeline.out_hint":"heu.timeline.in_hint"),width/2,height<188?37:39,0xFFCCCCCC);
+        for(int i=1;i<points.size();i++){Point a=points.get(i-1),b=points.get(i);g.fill(px(a.time()),lineY-2,px(b.time())+1,lineY+3,i==selected?0xFFFFD36A:0xFF9264BF);}
+        for(int i=0;i<points.size();i++){int x=px(points.get(i).time());g.fill(x-2,lineY-5,x+3,lineY+6,i==selected?0xFFFFD36A:0xFFFFFFFF);}
+        Point a=points.get(selected-1),b=points.get(selected);
+        String detail=Math.round(a.time()*duration()*1000)+"–"+Math.round(b.time()*duration()*1000)+" ms  |  "+Math.round(a.progress()*100)+"% → "+Math.round(b.progress()*100)+"%";
+        g.centeredText(font,detail,width/2,lineY+9,0xFFFFD36A);
+        if(height>193)g.centeredText(font,tr("heu.timeline.hint"),width/2,168,0xFFCCCCCC);
     }
     @Override public boolean isPauseScreen(){return false;}
-    @Override public void onClose(){ConfigManager.save();minecraft.gui.setScreen(parent);}
+    @Override public void onClose(){save();minecraft.gui.setScreen(parent);}
 }

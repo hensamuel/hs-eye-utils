@@ -55,8 +55,9 @@ public final class EyeHud {
         if(c.background && !indicators.isEmpty()) g.fill(x-2,y-2,x+rowWidth(size,indicators.size())+2,y+size+2,0x80000000);
         for(var i:indicators) {
             int argb=0xFF000000|Integer.parseInt(color(i,c).substring(1),16);
-            Identifier sprite=Identifier.fromNamespaceAndPath("hs_eye_utils","hud/indicators/"+i.id);
-            Identifier file=Identifier.fromNamespaceAndPath("hs_eye_utils","textures/gui/sprites/hud/indicators/"+i.id+".png");
+            String assetId=switch(i){case FIXED -> "fixed_camera";case ORBIT -> "unlocked_camera";default -> i.id;};
+            Identifier sprite=Identifier.fromNamespaceAndPath("hs_eye_utils","hud/indicators/"+assetId);
+            Identifier file=Identifier.fromNamespaceAndPath("hs_eye_utils","textures/gui/sprites/hud/indicators/"+assetId+".png");
             var resources=Minecraft.getInstance().getResourceManager();
             int tint=c.tintIcons ? argb : 0xFFFFFFFF;
             if(c.indicatorStyle==EyeConfig.IndicatorStyle.ICONS && i==Indicator.ZOOM && resources.getResource(SPYGLASS_TEXTURE).isPresent()) {

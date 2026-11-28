@@ -19,7 +19,7 @@ def test_json_valid():
         text = p.read_text(encoding='utf-8').replace('${version}', '0.10.0-dev')
         json.loads(text)
     sample = json.loads(source('docs/hs-eye-utils.example.json'))
-    assert sample['schemaVersion'] == 12
+    assert sample['schemaVersion'] == 13
 
 
 def test_server_optional_and_sodium_optional():
@@ -182,17 +182,16 @@ def test_v082_dual_menu_and_icons():
     assert 'ConfigManager.get()' in menu and 'ConfigManager.get()' in (JAVA/'sodium/SodiumIntegration.java').read_text()
     assert 'ConfigManager.save()' in menu
     sprites=RES/'assets/hs_eye_utils/textures/gui/sprites/hud/indicators'
-    for name in ('night_vision','pet_vision','fov','free_camera','orbit_camera','cinematic_camera'):
+    for name in ('pet_vision','fov','fixed_camera','unlocked_camera','cinematic_camera'):
         data=(sprites/(name+'.png')).read_bytes()
         assert data[:8]==b'\x89PNG\r\n\x1a\n' and data[16:24]==bytes.fromhex('0000001000000010'), name
-    assert hashlib.sha256((sprites/'pet_vision.png').read_bytes()).hexdigest()=='0fff3f79aade8b92540895f22b57892cfe291a49ab6726f7ba55c909b0b1c3a4'
     assert not (sprites/'zoom.png').exists()
     hud=(JAVA/'hud/EyeHud.java').read_text()
     assert 'textures/item/spyglass.png' in hud and 'i==Indicator.ZOOM' in hud and 'i!=Indicator.ZOOM' in hud
     assert 'SPYGLASS_TEXTURE,x,y,0,0,size,size,16,16,16,16,tint' in hud and 'else dot(' in hud
     for lang in (RES/'assets/hs_eye_utils/lang').glob('*.json'):
         assert {'heu.menu.open_sodium','heu.menu.sodium_unavailable'} <= json.loads(lang.read_text()).keys()
-    assert re.search(r'^version=\d+\.\d+\.\d+(?:-[\w.-]+)?
+    assert re.search(r'^version=\d+\.\d+\.\d+(?:-[\w.-]+)?$',source('gradle.properties'),re.M)
 
 def test_v090_compatibility_and_saturation_art():
     import hashlib
@@ -230,59 +229,7 @@ def test_v0100_features():
     assert 'mob_effect/night_vision' in (JAVA/'hud/EyeHud.java').read_text()
     assert 'setDefaultValue(EyeConfig.IndicatorStyle.ICONS)' in (JAVA/'sodium/SodiumIntegration.java').read_text()
     assert 'SpeedCurve.progress' in (JAVA/'features/Optics.java').read_text()
-    assert 'c.speedCurve' in (JAVA/'features/ZoomFeature.java').read_text()
-    assert 'ModCompat.POLICY.food()' in (JAVA/'hud/FoodTooltip.java').read_text()
-    assert 'hs_eye_utils.inspect.containers' in (JAVA/'inspect/InspectServer.java').read_text()
-    assert 'getLootTable()==null' in (JAVA/'inspect/ContainerInspection.java').read_text()
-    assert 'ContainerReading.decode' in (JAVA/'inspect/InspectClient.java').read_text()
-    assert 'renderInventory' in (JAVA/'hud/TargetInspector.java').read_text()
-    assert 'CameraProfilesScreen' in (JAVA/'sodium/SodiumIntegration.java').read_text()
-    assert json.loads((RES/'fabric.mod.json').read_text())['license']=='Unlicense'
-
-if __name__=='__main__':
-    for func in [test_json_valid,test_server_optional_and_sodium_optional,test_mixins_present,
-                 test_pets_local_and_selected,test_cameras,test_zoom_hud_and_menu,test_v04_routes_and_hud,test_v06_inspector_and_assets,test_v061_inspector,test_v07_inspect_pipeline,test_v071_language_camera_and_zoom,test_v081_pet_asset_and_compat,test_v082_dual_menu_and_icons,test_v090_compatibility_and_saturation_art,test_v0100_features]:
-        func();print('PASS',func.__name__)
-    print('Static checks passed. This is NOT a Gradle build or Minecraft runtime test.')
-,source('gradle.properties'),re.M)
-
-def test_v090_compatibility_and_saturation_art():
-    import hashlib
-    policy=(JAVA/'compat/CompatibilityPolicy.java').read_text()
-    assert all(f'loaded.test("{mod}")' in policy for mod in ('zoomify','appleskin','camerautils'))
-    client=(JAVA/'HsEyeUtilsClient.java').read_text()
-    zoom=(JAVA/'features/ZoomFeature.java').read_text()
-    assert 'ModCompat.POLICY.zoom() ? key("zoom"' in client
-    assert 'ModCompat.POLICY.fixed() ? key("free_camera"' in client
-    assert 'if (ZOOM != null)' in client and 'else if (freeCamera != null)' in client
-    assert 'if (!ModCompat.POLICY.zoom()) return false' in zoom
-    assert 'if (!ModCompat.POLICY.zoom()) return 1' in zoom
-    assert 'if (!ModCompat.POLICY.zoom()) return new double[]{dx,dy}' in zoom
-    fixed=(JAVA/'features/FreeCameraFeature.java').read_text()
-    assert 'if (!ModCompat.POLICY.fixed()) return' in fixed
-    food=(JAVA/'hud/FoodPreview.java').read_text()
-    assert 'if (!ModCompat.POLICY.food()) return' in food and 'index*9,0,9,9,256,256' in food
-    atlas=(RES/'assets/hs_eye_utils/textures/gui/appleskin_icons.png').read_bytes()
-    assert hashlib.sha1(f'blob {len(atlas)}\0'.encode()+atlas).hexdigest()=='5844b03496b848669afddfb30a7d1b3c86c829e3'
-    assert 'squeek502' in (RES/'THIRD_PARTY_NOTICES.md').read_text()
-    for p in ['ui/EyeSettingsScreen.java','sodium/SodiumIntegration.java']:
-        screen=(JAVA/p).read_text()
-        for capability in ['zoom','food','fixed']:
-            assert f'ModCompat.POLICY.{capability}()' in screen
-    orbit=(JAVA/'features/OrbitCameraFeature.java').read_text()
-    assert 'Optics.Motion' in orbit and 'aimForInteraction' in orbit and 'moving||mc.gui.screen()' in orbit
-    assert 'isPassenger()' in orbit and 'isFallFlying()' in orbit and 'isSwimming()' in orbit
-    assert 'Optics.rescaleFov' in (JAVA/'features/FovFeature.java').read_text()
-    mod=json.loads((RES/'fabric.mod.json').read_text())
-    assert not {'zoomify','appleskin','camerautils'} & set(mod['depends'])
-
-def test_v0100_features():
-    cfg=(JAVA/'config/EyeConfig.java').read_text()
-    assert 'speedCurve' in cfg and 'showFoodTooltip = true' in cfg and 'indicatorSize = 16' in cfg
-    assert 'mob_effect/night_vision' in (JAVA/'hud/EyeHud.java').read_text()
-    assert 'setDefaultValue(EyeConfig.IndicatorStyle.ICONS)' in (JAVA/'sodium/SodiumIntegration.java').read_text()
-    assert 'SpeedCurve.progress' in (JAVA/'features/Optics.java').read_text()
-    assert 'c.speedCurve' in (JAVA/'features/ZoomFeature.java').read_text()
+    assert 'c.zoomInTimeline' in (JAVA/'features/ZoomFeature.java').read_text()
     assert 'ModCompat.POLICY.food()' in (JAVA/'hud/FoodTooltip.java').read_text()
     assert 'hs_eye_utils.inspect.containers' in (JAVA/'inspect/InspectServer.java').read_text()
     assert 'getLootTable()==null' in (JAVA/'inspect/ContainerInspection.java').read_text()

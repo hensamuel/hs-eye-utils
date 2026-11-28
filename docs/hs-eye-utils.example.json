@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 12,
+  "schemaVersion": 13,
   "nightVision": {
     "enabled": false
   },
@@ -55,7 +55,43 @@
       }
     ],
     "accelerationFraction": 0.25,
-    "decelerationFraction": 0.35
+    "decelerationFraction": 0.35,
+    "zoomInTimeline": [
+      {
+        "time": 0,
+        "progress": 0,
+        "fade": 0
+      },
+      {
+        "time": 1,
+        "progress": 1,
+        "fade": 1
+      }
+    ],
+    "zoomOutTimeline": [
+      {
+        "time": 0,
+        "progress": 0,
+        "fade": 0
+      },
+      {
+        "time": 1,
+        "progress": 1,
+        "fade": 1
+      }
+    ],
+    "scrollTimeline": [
+      {
+        "time": 0,
+        "progress": 0,
+        "fade": 0
+      },
+      {
+        "time": 1,
+        "progress": 1,
+        "fade": 1
+      }
+    ]
   },
   "fov": {
     "enabled": false,

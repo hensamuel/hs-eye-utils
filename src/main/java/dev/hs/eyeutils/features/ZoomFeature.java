@@ -34,7 +34,7 @@ public final class ZoomFeature {
         double target=enabled?sessionFactor:1;
         if(target!=transition.target()){
             double duration=enabled!=wasActive?(enabled?c.fadeInSeconds:c.fadeOutSeconds):c.scrollSeconds;
-            transition.retarget(target,duration,time,c.speedCurve);
+            transition.retargetTimeline(target,duration,time,enabled!=wasActive?(enabled?c.zoomInTimeline:c.zoomOutTimeline):c.scrollTimeline);
         }
         if(enabled!=wasActive){motion.reset();lastMouseTime=0;}
         wasActive=enabled;
@@ -45,7 +45,7 @@ public final class ZoomFeature {
         double time=now(); update(time); var c=ConfigManager.get().zoom;
         sessionFactor=Optics.wheel(sessionFactor,c.scrollStep,delta,c.minFactor,c.maxFactor);
         if(c.rememberScroll){c.factor=sessionFactor;scrollDirty=true;lastScrollTime=time;} // persist after scrolling stops or zoom ends, not per wheel event
-        transition.retarget(sessionFactor,c.scrollSeconds,time,c.speedCurve);
+        transition.retargetTimeline(sessionFactor,c.scrollSeconds,time,c.scrollTimeline);
         return true;
     }
     public static void tick(){

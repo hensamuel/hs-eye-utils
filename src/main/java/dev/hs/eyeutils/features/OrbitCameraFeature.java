@@ -146,14 +146,13 @@ public final class OrbitCameraFeature {
         if(!moving || !ConfigManager.get().orbitCamera.lockMovementHeading || Math.abs(input.x-lastLeft)>1e-4 || Math.abs(input.y-lastForward)>1e-4)
             moveHeading=Optics.movementYaw(yaw,input.x,input.y);
         lastLeft=input.x;lastForward=input.y;moving=true;
-        // During interaction, aim at the camera without changing the chosen world-space path.
-        // Otherwise face the travel direction. Derive movement from the actual resulting yaw.
-        double targetYaw=interactionHeld(mc)?yaw:moveHeading;
+        // While moving, WASD owns facing even during attack/use. Idle aiming is handled separately.
+        double targetYaw=moveHeading;
         float facing=(float)(mc.player.getYRot()+Optics.angleDelta(mc.player.getYRot(),targetYaw));
         mc.player.setYRot(facing);
         mc.player.setYHeadRot(facing);
         mc.player.setYBodyRot(facing);
-        if(interactionHeld(mc)||mc.player.isSwimming())mc.player.setXRot(pitch);
+        if(mc.player.isSwimming())mc.player.setXRot(pitch);
         double[] relative=Optics.relativeInput(mc.player.getYRot(),moveHeading,Math.min(1,length));
         return new net.minecraft.world.phys.Vec2((float)relative[0],(float)relative[1]);
     }

@@ -58,10 +58,11 @@ public final class Optics {
         private double from=1, target=1, start, duration;
         private double x1=1d/3,y1=0,x2=2d/3,y2=1;
         private java.util.List<SpeedCurve.Point> speed;
+        private java.util.List<ZoomTimeline.Point> timeline;
         public double target() { return target; }
         public double sample(double time) {
             if(duration<=0 || time>=start+duration) return target;
-            double t=speed==null?bezier((time-start)/duration,x1,y1,x2,y2):SpeedCurve.progress(speed,(time-start)/duration);
+            double t=timeline!=null?ZoomTimeline.progress(timeline,(time-start)/duration):speed==null?bezier((time-start)/duration,x1,y1,x2,y2):SpeedCurve.progress(speed,(time-start)/duration);
             return Math.exp(Math.log(from)+(Math.log(target)-Math.log(from))*t);
         }
         public void retarget(double next, double seconds, double now) {
@@ -70,13 +71,17 @@ public final class Optics {
         public void retarget(double next,double seconds,double now,double a,double b,double c,double d){
             if(next==target)return;
             from=sample(now); target=next; start=now; duration=Math.max(0,seconds);
-            x1=a;y1=b;x2=c;y2=d;speed=null;
+            x1=a;y1=b;x2=c;y2=d;speed=null;timeline=null;
         }
         public void retarget(double next,double seconds,double now,java.util.List<SpeedCurve.Point> points){
             if(next==target)return;
-            from=sample(now);target=next;start=now;duration=Math.max(0,seconds);speed=SpeedCurve.normalize(points);
+            from=sample(now);target=next;start=now;duration=Math.max(0,seconds);speed=SpeedCurve.normalize(points);timeline=null;
         }
-        public void reset() { from=target=1; start=duration=0;speed=null; }
+        public void retargetTimeline(double next,double seconds,double now,java.util.List<ZoomTimeline.Point> points){
+            if(next==target)return;
+            from=sample(now);target=next;start=now;duration=Math.max(0,seconds);timeline=ZoomTimeline.normalize(points);speed=null;
+        }
+        public void reset() { from=target=1; start=duration=0;speed=null;timeline=null; }
     }
     /** Time-based mouse filter; consumes movement once, with a decaying remainder. */
     public static final class Motion {

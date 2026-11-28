@@ -30,24 +30,31 @@ public final class EyeSettingsScreen extends Screen {
     private boolean advancedZoom, advancedCinema, advancedCameras;
     private final Screen parent;
     private int lw,rx,step,start,w, top, footer;
+    private int panelLeft,panelRight,navLeft,navWidth;
+    private boolean sidebar;
     public EyeSettingsScreen(Screen parent) { this(parent,Page.VISION); }
     public EyeSettingsScreen(Screen parent,Page page) { super(Component.literal("HS Eye Utils")); this.parent=parent; this.page=page; }
 
     @Override protected void init() {
         var cfg=ConfigManager.get();
-        w=Math.min(194,Math.max(80,(width-24)/2));
-        lw=width/2-w-3; rx=width/2+3;
+        sidebar=width>=420;
+        int total=Math.min(440,width-20);
+        navWidth=sidebar?92:0;navLeft=(width-total)/2;
+        panelLeft=navLeft+(sidebar?navWidth+8:0);panelRight=navLeft+total;
+        w=Math.max(45,(panelRight-panelLeft-18)/2);
+        lw=panelLeft+6;rx=lw+w+6;
         int panelW=w*2+6;
-        top=Math.max(4,(height-176)/2);
-        start=top+48; step=Math.min(23,Math.max(20,(height-start-25)/5));
+        top=Math.max(2,(height-(sidebar?151:182))/2);
+        start=top+(sidebar?22:51);step=Math.min(23,Math.max(20,(height-start-25)/5));
         footer=Math.min(height-23,start+5*step+2);
         Page[] pages=Page.values();
         String[] tabs={tr("heu.text.visao_a6ad9"),tr("heu.text.pets_750e9"),"Zoom",tr("heu.text.cameras_3f6f3"),tr("heu.text.cinema_2d365"),"HUD",tr("heu.text.atalhos_63118"),tr("heu.text.inspect_35a9d")};
         for(int i=0;i<pages.length;i++) {
-            final Page selected=pages[i]; int count=4; int col=i<4?i:i-4;
-            int tabWidth=panelW/count;
+            final Page selected=pages[i];int tabWidth=sidebar?navWidth-8:panelW/4;
+            int xx=sidebar?navLeft+4:lw+(i%4)*tabWidth;
+            int yy=sidebar?top+17+i*17:top+16+(i/4)*16;
             Button tab=Button.builder(Component.literal(tabs[i]),b->{page=selected;rebuildWidgets();})
-                    .bounds(lw+col*tabWidth,top+14+(i<4?0:16),tabWidth-3,15).build();
+                    .bounds(xx,yy,tabWidth-(sidebar?0:2),15).build();
             tab.active=page!=selected;addRenderableWidget(tab);
         }
         switch(page) {
@@ -248,8 +255,16 @@ public final class EyeSettingsScreen extends Screen {
         }
     }
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mouseX,int mouseY,float delta){
+        // Draw framed panels before vanilla widgets; no player preview or external textures.
+        frame(g,panelLeft,top+12,panelRight,Math.min(height,footer+23));
+        if(sidebar)frame(g,navLeft,top+12,navLeft+navWidth,Math.min(height,top+154));
         super.extractRenderState(g,mouseX,mouseY,delta);
-        g.centeredText(font,"HS Eye Utils  •  "+pageName(page),width/2,top+2,0xFFCCAAFF);
+        g.centeredText(font,"HS Eye Utils  •  "+pageName(page),width/2,top+1,0xFFCCAAFF);
+    }
+    private static void frame(GuiGraphicsExtractor g,int x,int y,int r,int b){
+        g.fill(x,y,r,b,0xFF121216);g.fill(x+1,y+1,r-1,b-1,0xFFC4C4CA);
+        g.fill(x+3,y+3,r-3,b-3,0xFF55535D);g.fill(x+4,y+4,r-4,b-4,0xEE201B27);
+        g.fill(x+4,y+4,r-4,y+5,0xFF8254BD);
     }
     @Override public void onClose(){ConfigManager.save();minecraft.gui.setScreen(parent);}
     @Override public boolean isPauseScreen(){return false;}
