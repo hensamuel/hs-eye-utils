@@ -127,7 +127,10 @@ public final class LocalInspectProviders {
                 if(equine||id.endsWith("nautilus")){
                     var jump=living.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH);
                     if(jump!=null){double j=jump.getValue();
-                        if(equine&&!id.startsWith("camel"))out.add(new Line(tr("heu.mount.jump_estimate",String.format(java.util.Locale.ROOT,"%.2f",Math.max(0,-.1817584952*j*j*j+3.689713992*j*j+2.128599134*j-.343930367)))),INFO));
+                        if(equine&&!id.startsWith("camel")){
+                            double height=Math.max(0,-.1817584952*j*j*j+3.689713992*j*j+2.128599134*j-.343930367);
+                            out.add(new Line(tr("heu.mount.jump_estimate",String.format(java.util.Locale.ROOT,"%.2f",height)),INFO));
+                        }
                         else out.add(new Line(tr("heu.mount.jump_attribute",String.format(java.util.Locale.ROOT,"%.3f",j)),INFO));
                     }
                 }
