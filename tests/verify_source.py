@@ -160,7 +160,7 @@ def test_v071_language_camera_and_zoom():
     assert 'process.smelting' in (JAVA/'inspect/InspectServer.java').read_text()
 
 def test_v081_pet_asset_and_compat():
-    asset=RES/'assets/hs_eye_utils/textures/gui/sprites/hud/indicators/pet_vision.png'
+    asset=RES/'assets/hs_eye_utils/textures/gui/sprites/hud/indicators/HEU_Pet_ESP_Icon.png'
     data=asset.read_bytes()
     assert data[:8]==b'\x89PNG\r\n\x1a\n' and data[16:24]==bytes.fromhex('0000001000000010')
     assert 'PET("pet_vision"' in (JAVA/'hud/EyeHud.java').read_text()
@@ -182,7 +182,7 @@ def test_v082_dual_menu_and_icons():
     assert 'ConfigManager.get()' in menu and 'ConfigManager.get()' in (JAVA/'sodium/SodiumIntegration.java').read_text()
     assert 'ConfigManager.save()' in menu
     sprites=RES/'assets/hs_eye_utils/textures/gui/sprites/hud/indicators'
-    for name in ('pet_vision','fov','fixed_camera','unlocked_camera','cinematic_camera'):
+    for name in ('HEU_Pet_ESP_Icon','HEU_Super_FOV_Icon','HEU_Fixed_Camera_Icon','HEU_Unlocked_Camera_Icon','HEU_Cinematic_Camera_Icon'):
         data=(sprites/(name+'.png')).read_bytes()
         assert data[:8]==b'\x89PNG\r\n\x1a\n' and data[16:24]==bytes.fromhex('0000001000000010'), name
     assert not (sprites/'zoom.png').exists()

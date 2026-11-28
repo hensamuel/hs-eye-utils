@@ -1,21 +1,19 @@
 # Assets HEU
 
-O ícone principal é `src/main/resources/assets/hs_eye_utils/icon.png` (1024×1024), já referenciado em fabric.mod.json.
+O ícone principal permanece em `src/main/resources/assets/hs_eye_utils/icon.png` (1024×1024).
 
-Indicadores: PNG 16×16 com transparência, sem redimensionamento. Nomes de criação e destinos:
+Os cinco indicadores PNG 16×16 mantêm exatamente os nomes fornecidos pelo autor no diretório `src/main/resources/assets/hs_eye_utils/textures/gui/sprites/hud/indicators/`.
 
-| Arquivo original | Nome final |
+| Nome original no repositório | Nome no recurso compilado |
 |---|---|
-| HEUNightVisionIcon.png | night_vision.png |
-| HEUPetIcon.png | pet_vision.png |
-| Zoom (luneta vanilla) | `minecraft:textures/item/spyglass.png` — recurso do jogo, sem cópia |
-| HEUFOVIcon.png | fov.png |
-| HEUFixedCameraIcon.png | free_camera.png |
-| HEUOrbitCameraIcon.png | orbit_camera.png |
-| HEUCinematicIcon.png | cinematic_camera.png |
+| `HEU_Super_FOV_Icon.png` | `fov.png` |
+| `HEU_Pet_ESP_Icon.png` | `pet_vision.png` |
+| `HEU_Unlocked_Camera_Icon.png` | `unlocked_camera.png` |
+| `HEU_Cinematic_Camera_Icon.png` | `cinematic_camera.png` |
+| `HEU_Fixed_Camera_Icon.png` | `fixed_camera.png` |
 
-Minecraft exige identificadores em minúsculas. Copie/renomeie para `src/main/resources/assets/hs_eye_utils/textures/gui/sprites/hud/indicators/` ou execute `python tools/import_indicators.py <pasta>` (Windows: `py tools/import_indicators.py <pasta>`). O importador valida dimensões no cabeçalho, aceita maiúsculas/minúsculas nos nomes originais, não sobrescreve sem `--replace` e não modifica os PNGs. Não é necessário Python se fizer manualmente. Em HUD → Estilo: Ícones; se um sprite faltar, usa a bolinha correspondente. Ative Colorir ícones para aplicar a cor configurada; desativado mantém as cores do arquivo. O tamanho é ajustável de 4 a 16 pixels de GUI. Use 16 para renderização sem redução no espaço lógico da GUI.
+O Minecraft exige identificadores de recursos em minúsculas. A tarefa Gradle `processResources` faz o mapeamento automaticamente na saída de compilação, sem modificar os arquivos-fonte nem os pixels. Os nomes internos das configurações e os identificadores usados pelo HUD permanecem compatíveis.
 
-Na v0.8.1, `HEUPetIcon-frame0.png` é incluído diretamente como `HEU_Pet_ESP_Icon.png`, sem alterar pixels. Novas configurações usam Ícones; configurações existentes conservam o estilo e tamanho escolhidos. Para visualizar o sprite original, selecione HUD → Estilo dos indicadores → Ícones, tamanho 16 e desative Colorir ícones. Os demais sprites ausentes continuam usando bolinhas.
+Para importar novas versões dos sprites, substitua diretamente os PNGs originais ou use `python tools/import_indicators.py <pasta> --replace`. O importador valida o tamanho de 16×16 e copia os arquivos sem transformação.
 
-Na v0.8.2, os cinco novos PNGs personalizados são incluídos sem transformação. O Pet ESP permanece idêntico à v0.8.1. O zoom usa a textura do item de luneta diretamente do Minecraft; resource packs que substituem essa textura também alteram o indicador. Um `zoom.png` antigo do HEU é ignorado. O importador não importa mais ícones personalizados de zoom. Estilo, tamanho, tintura e posições existentes são preservados.
+Visão noturna e zoom continuam utilizando os recursos vanilla. Em HUD → Estilo, selecione Ícones para visualizar os sprites; a tintura é opcional e o tamanho lógico pode variar de 4 a 16 pixels.

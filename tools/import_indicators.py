@@ -1,17 +1,28 @@
 #!/usr/bin/env python3
-"""Import original 16×16 PNG assets, no third-party packages or image transformation."""
+"""Import the author's PNG files unchanged, preserving canonical source filenames."""
 import argparse
 import shutil
 import struct
 from pathlib import Path
 
 NAMES = {
-    'HEUNightVisionIcon': 'night_vision', 'HEUPetIcon': 'pet_vision',
-    'HEUFOVIcon': 'fov',  # Zoom uses the vanilla spyglass texture directly. 'HEUFixedCameraIcon': 'free_camera',
-    'HEUOrbitCameraIcon': 'orbit_camera', 'HEUCinematicIcon': 'cinematic_camera',
+    'HEU_Super_FOV_Icon': 'HEU_Super_FOV_Icon',
+    'HEU_Pet_ESP_Icon': 'HEU_Pet_ESP_Icon',
+    'HEU_Unlocked_Camera_Icon': 'HEU_Unlocked_Camera_Icon',
+    'HEU_Cinematic_Camera_Icon': 'HEU_Cinematic_Camera_Icon',
+    'HEU_Fixed_Camera_Icon': 'HEU_Fixed_Camera_Icon'
 }
-ALIASES = {'HEUNightIcon': 'night_vision', 'HEUFreeCameraIcon': 'free_camera',
-           'HEUCinemaIcon': 'cinematic_camera', 'HEUPetVisionIcon': 'pet_vision', 'HEUPetIcon-frame0': 'pet_vision'}
+ALIASES = {
+    'HEUPetIcon': 'HEU_Pet_ESP_Icon', 'HEUPetIcon-frame0': 'HEU_Pet_ESP_Icon',
+    'HEUPetVisionIcon': 'HEU_Pet_ESP_Icon', 'pet_vision': 'HEU_Pet_ESP_Icon',
+    'HEUFOVIcon': 'HEU_Super_FOV_Icon', 'fov': 'HEU_Super_FOV_Icon',
+    'HEUFixedCameraIcon': 'HEU_Fixed_Camera_Icon', 'HEUFreeCameraIcon': 'HEU_Fixed_Camera_Icon',
+    'free_camera': 'HEU_Fixed_Camera_Icon', 'fixed_camera': 'HEU_Fixed_Camera_Icon',
+    'HEUOrbitCameraIcon': 'HEU_Unlocked_Camera_Icon', 'orbit_camera': 'HEU_Unlocked_Camera_Icon',
+    'unlocked_camera': 'HEU_Unlocked_Camera_Icon',
+    'HEUCinematicIcon': 'HEU_Cinematic_Camera_Icon', 'HEUCinemaIcon': 'HEU_Cinematic_Camera_Icon',
+    'cinematic_camera': 'HEU_Cinematic_Camera_Icon',
+}
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)

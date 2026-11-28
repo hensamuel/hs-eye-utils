@@ -27,6 +27,20 @@ dependencies {
 processResources {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') { expand 'version': project.version }
+    // Preserve the author's exact filenames in source control. Minecraft resource IDs
+    // must be lowercase, so only the processed resource names are mapped.
+    def indicatorNames = [
+        'HEU_Super_FOV_Icon.png': 'fov.png',
+        'HEU_Pet_ESP_Icon.png': 'pet_vision.png',
+        'HEU_Unlocked_Camera_Icon.png': 'unlocked_camera.png',
+        'HEU_Cinematic_Camera_Icon.png': 'cinematic_camera.png',
+        'HEU_Fixed_Camera_Icon.png': 'fixed_camera.png'
+    ]
+    filesMatching('assets/hs_eye_utils/textures/gui/sprites/hud/indicators/*.png') {
+        if (indicatorNames.containsKey(name)) {
+            name = indicatorNames[name]
+        }
+    }
 }
 tasks.withType(JavaCompile).configureEach {
     options.release = 25
