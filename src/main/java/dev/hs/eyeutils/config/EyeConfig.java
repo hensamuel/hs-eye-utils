@@ -2,7 +2,7 @@ package dev.hs.eyeutils.config;
 
 /** All settings are client-side. Existing v0.1 pet preferences remain readable. */
 public final class EyeConfig {
-    public int schemaVersion = 14;
+    public int schemaVersion = 15;
     public NightVision nightVision = new NightVision();
     public PetVision petVision = new PetVision();
     public Zoom zoom = new Zoom();
@@ -35,10 +35,10 @@ public final class EyeConfig {
         /** Persisted toggle state; ignored in HOLD mode. */
         public boolean active = false;
         /** Current and initial zoom magnification. */
-        public double factor = 6.0;
+        public double factor = 37.65;
         public double minFactor = 6.0;
         public double maxFactor = 64.0;
-        public double scrollStep = 0.30;
+        public double scrollStep = 0.35;
         public double scrollSeconds = 0.12;
         public boolean rememberScroll = true;
         public boolean affectHand = false;
@@ -102,7 +102,8 @@ public final class EyeConfig {
         public boolean enabled = true, blocks = true, entities = true;
         public boolean showMod = true, showHealth = true, showGrowth = true, showRedstone = true;
         public boolean showTool = true, showDistance = false, showIcon = true;
-        public boolean hideWithJade = true;
+        public String accentColor = "#6300C2", backgroundColor = "#100D16", titleColor = "#FFFFFF";
+        public double widthFactor = 1.0;
         public boolean showContainers = true, containersOnShift = true;
         public boolean showMiningProgress = true, showMachineData = true, showItemResources = true;
         public boolean showBlockStates = true, showEntityDetails = true, showItemMod = true, detailsOnShift = true, showWorldFluids = false;
@@ -114,7 +115,7 @@ public final class EyeConfig {
     public static final class Hud {
         public IndicatorStyle indicatorStyle = IndicatorStyle.ICONS;
         public IndicatorColorMode colorMode = IndicatorColorMode.PER_FEATURE;
-        public int indicatorSize = 16;
+        public int indicatorSize = 10;
         public String indicatorColor = "#6300C2";
         public java.util.Map<String, String> featureColors = new java.util.LinkedHashMap<>();
         public boolean showCurrentSaturation = true;
@@ -125,7 +126,7 @@ public final class EyeConfig {
         /** HUD coordinates in normalized [0,1] for resolution independence. */
         public double activeX = 0.015, activeY = 0.96;
         public double foodX = 0.5, foodY = 0.78;
-        public boolean background = false;
+        public boolean background = true;
         public boolean tintIcons = false;
     }
 
@@ -148,17 +149,21 @@ public final class EyeConfig {
             if ("#AA66FF".equalsIgnoreCase(hud.indicatorColor)) hud.indicatorColor = "#6300C2";
         }
         inspector.opacity = Math.clamp(inspector.opacity,20,100);
+        if (!validColor(inspector.accentColor)) inspector.accentColor="#6300C2";
+        if (!validColor(inspector.backgroundColor)) inspector.backgroundColor="#100D16";
+        if (!validColor(inspector.titleColor)) inspector.titleColor="#FFFFFF";
+        inspector.widthFactor=limit(inspector.widthFactor,.8,1.8,1);
         if (petVision.selectedPets == null) petVision.selectedPets = new java.util.LinkedHashMap<>();
         if (petVision.mode == null) petVision.mode = Visibility.OCCLUDED_ONLY;
         if (petVision.color == null || !petVision.color.matches("(?i)^#[a-f0-9]{6}$")) petVision.color = "#6300C2";
         petVision.maxDistance = limit(petVision.maxDistance, 4, 128, 64);
         if (zoom.activation == null) zoom.activation = Activation.HOLD;
-        zoom.minFactor = limit(zoom.minFactor, 1, 63.9, 6);
-        zoom.maxFactor = limit(zoom.maxFactor, zoom.minFactor + 0.1, 64, 64);
-        zoom.factor = limit(zoom.factor, zoom.minFactor, zoom.maxFactor, 6);
+        zoom.minFactor = limit(zoom.minFactor, 1, 127.9, 6);
+        zoom.maxFactor = limit(zoom.maxFactor, zoom.minFactor + 0.1, 128, 64);
+        zoom.factor = limit(zoom.factor, zoom.minFactor, zoom.maxFactor, 37.65);
         // Prior versions used additive steps. Convert only the legacy schema.
         if (schemaVersion < 5) zoom.scrollStep = limit(zoom.scrollStep / Math.max(1, zoom.factor), .05, 1, .25);
-        zoom.scrollStep = limit(zoom.scrollStep, .05, 1, .30);
+        zoom.scrollStep = limit(zoom.scrollStep, .05, 1, .35);
         zoom.scrollSeconds = limit(zoom.scrollSeconds, 0, 1.5, .12);
         zoom.cameraSpeed = limit(zoom.cameraSpeed, 0.1, 3, 1.30);
         zoom.cameraSmoothing = limit(zoom.cameraSmoothing, 0, 0.95, 0.25);
@@ -228,7 +233,7 @@ public final class EyeConfig {
         hud.activeY = limit(hud.activeY, 0, 1, .96);
         hud.foodX = limit(hud.foodX, 0, 1, .5);
         hud.foodY = limit(hud.foodY, 0, 1, .78);
-        schemaVersion = 14;
+        schemaVersion = 15;
     }
     private static double limit(double n, double min, double max, double fallback) {
         if (!Double.isFinite(n)) n = fallback;
