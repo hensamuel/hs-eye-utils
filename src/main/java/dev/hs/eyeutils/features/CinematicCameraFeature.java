@@ -12,7 +12,9 @@ import net.minecraft.world.phys.Vec3;
 public final class CinematicCameraFeature {
     private static Object level, player;
     private static CameraType previous;
-    private static Vec3 smoothed;
+    private static Vec3 smoothed, smoothEye, smoothVelocity;
+    private static double smoothPitch;
+    private static Object vehicle;
     private static double smoothedYaw, smoothedPitch, heading;
     private static long lastFrame;
     private CinematicCameraFeature() {}
@@ -55,11 +57,21 @@ public final class CinematicCameraFeature {
         Vec3 eye=mc.player.getEyePosition(partialTicks);
         long now=System.nanoTime();
         double dt=lastFrame==0?1d/60:Optics.clamp((now-lastFrame)/1e9,0,.1);lastFrame=now;
-        boolean snap=smoothed==null||player!=mc.player||smoothed.distanceToSqr(eye)>1600;
+        boolean snap=smoothed==null||smoothEye==null||player!=mc.player||smoothEye.distanceToSqr(eye)>1600;
         player=mc.player;
-        double a=snap?1:Optics.follow(dt,c.smoothing);
+        boolean movingFast=mc.player.isFallFlying()||mc.player.isPassenger();
+        double a=snap?1:Optics.follow(dt,movingFast?Math.max(.55,c.smoothing):c.smoothing);
+        var currentVehicle=mc.player.getVehicle();
+        Vec3 velocity=currentVehicle==null?mc.player.getDeltaMovement():currentVehicle.getDeltaMovement();
+        if(snap||vehicle!=currentVehicle||smoothVelocity==null)smoothVelocity=velocity;
+        else smoothVelocity=smoothVelocity.add(velocity.subtract(smoothVelocity).scale(Optics.follow(dt,.65)));
+        vehicle=currentVehicle;
+        Vec3 predicted=eye.add(movingFast?smoothVelocity.scale(.65):Vec3.ZERO);
+        smoothEye=snap?predicted:smoothEye.add(predicted.subtract(smoothEye).scale(a));
         // Track the interpolated entity angles, independently of the overridden camera angles.
-        double yaw=mc.player.getViewYRot(partialTicks),pitch=mc.player.getViewXRot(partialTicks);
+        double yaw=mc.player.getViewYRot(partialTicks),rawPitch=mc.player.getViewXRot(partialTicks);
+        smoothPitch=snap?rawPitch:smoothPitch+(rawPitch-smoothPitch)*a;
+        double pitch=smoothPitch;
         heading=snap?yaw:heading+Optics.angleDelta(heading,yaw)*a;
         double distance=c.distance,horizontal=c.horizontal,vertical=c.vertical;
         boolean framePlayer=true; boolean shoulder=false;
@@ -87,25 +99,26 @@ public final class CinematicCameraFeature {
             Vec3 offset=normal.add(orbit.subtract(normal).scale(extreme));
             behind=offset;right=Vec3.ZERO;vertical=0;
         }
-        Vec3 ideal=eye.add(behind).add(right).add(0,vertical,0);
+        Vec3 ideal=smoothEye.add(behind).add(right).add(0,vertical,0);
         Vec3 candidate=snap?ideal:smoothed.add(ideal.subtract(smoothed).scale(a));
         // Resolve collision after interpolation so a smoothed position cannot cross a wall.
-        smoothed=c.clipWalls?clip(mc,eye,candidate):candidate;
+        smoothed=candidate;
+        Vec3 visible=c.clipWalls?clip(mc,eye,candidate):candidate;
         double desiredYaw=heading,desiredPitch=pitch;
         if(framePlayer){
-            Vec3 target=eye.add(0,-.38,0);
+            Vec3 target=smoothEye.add(0,-.38,0);
             if(shoulder){
                 // Slight lead into the scene; vertical look is deliberately bounded.
                 target=target.add(-Math.sin(h)*1.15,-Optics.cinemaLook(pitch),Math.cos(h)*1.15);
             }
-            Vec3 focus=target.subtract(smoothed);
+            Vec3 focus=target.subtract(visible);
             double horizontalLength=Math.hypot(focus.x,focus.z);
             if(horizontalLength>1e-5)desiredYaw=Math.toDegrees(Math.atan2(-focus.x,focus.z));
             if(focus.lengthSqr()>1e-8)desiredPitch=-Math.toDegrees(Math.atan2(focus.y,horizontalLength));
         }
         if(c.preset==EyeConfig.CameraPreset.CUSTOM){desiredYaw+=c.yawOffset;desiredPitch+=c.pitchOffset;}
         if(c.adaptiveView&&c.preset!=EyeConfig.CameraPreset.CUSTOM){
-            double clearance=Math.sqrt(smoothed.distanceToSqr(eye));
+            double clearance=Math.sqrt(visible.distanceToSqr(eye));
             double confined=c.clipWalls?1-Optics.smoothStep((clearance-.15)/1.35):0;
             double blend=Math.max(extreme,confined);
             desiredYaw+=Optics.angleDelta(desiredYaw,yaw)*blend;
@@ -114,7 +127,7 @@ public final class CinematicCameraFeature {
         desiredPitch=Optics.clamp(desiredPitch,-89.9,89.9);
         smoothedYaw=snap?desiredYaw:smoothedYaw+Optics.angleDelta(smoothedYaw,desiredYaw)*a;
         smoothedPitch=snap?desiredPitch:smoothedPitch+(desiredPitch-smoothedPitch)*a;
-        return new Pose(smoothed,(float)smoothedYaw,(float)smoothedPitch);
+        return new Pose(visible,(float)smoothedYaw,(float)smoothedPitch);
     }
     public static Vec3 clip(Minecraft mc,Vec3 eye,Vec3 destination){
         Vec3 path=destination.subtract(eye);
