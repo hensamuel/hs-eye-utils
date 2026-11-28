@@ -68,7 +68,7 @@ public final class ZoomCurveScreen extends Screen {
         super.extractRenderState(g,mx,my,dt);g.centeredText(font,tr("heu.timeline.title"),width/2,4,0xFFCCAAFF);
         g.centeredText(font,tr("heu.timeline.start"),left+font.width(tr("heu.timeline.start"))/2,18,0xFFFFFFFF);
         g.centeredText(font,tr("heu.timeline.target"),width/2,18,0xFFFFFFFF);
-        String end=tr("heu.timeline.end");g.drawString(font,end,left+w-font.width(end),18,0xFFFFFFFF);
+        String end=tr("heu.timeline.end");g.centeredText(font,end,left+w-font.width(end)/2,18,0xFFFFFFFF);
         var c=ConfigManager.get().zoom;
         for(int phase=0;phase<2;phase++){
             var list=phase==mode?points:ZoomTimeline.normalize(phase==0?c.zoomInTimeline:c.zoomOutTimeline);
