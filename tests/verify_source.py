@@ -152,7 +152,7 @@ def test_v071_language_camera_and_zoom():
     assert 'getOwnerReference()' in local and 'getPlayerInfo(uuid)' in local
     assert '"facing"' not in local and 'Coleta drops' not in local and 'Exemplo de ferramenta' not in local
     config=(JAVA/'config/EyeConfig.java').read_text()
-    assert 'fadeInSeconds = 0.08' in config and 'rememberScroll = true' in config
+    assert 'fadeInSeconds = 0.25' in config and 'rememberScroll = true' in config
     zoom=(JAVA/'features/ZoomFeature.java').read_text()
     assert 'lastScrollTime' in zoom and 'c.factor=sessionFactor' in zoom
     cinema=(JAVA/'features/CinematicCameraFeature.java').read_text()

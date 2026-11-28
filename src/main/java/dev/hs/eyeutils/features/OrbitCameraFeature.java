@@ -61,6 +61,7 @@ public final class OrbitCameraFeature {
         previousType = null;
         poseInitialized = false;
         moving=false;
+        lastLeft=lastForward=moveHeading=0;
         vanillaControl=false;
         resetMouse();
     }

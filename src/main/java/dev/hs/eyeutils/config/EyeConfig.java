@@ -35,22 +35,22 @@ public final class EyeConfig {
         /** Persisted toggle state; ignored in HOLD mode. */
         public boolean active = false;
         /** Current and initial zoom magnification. */
-        public double factor = 4.0;
-        public double minFactor = 1.5;
-        public double maxFactor = 20.0;
-        public double scrollStep = 0.25;
+        public double factor = 6.0;
+        public double minFactor = 6.0;
+        public double maxFactor = 64.0;
+        public double scrollStep = 0.30;
         public double scrollSeconds = 0.12;
         public boolean rememberScroll = true;
         public boolean affectHand = false;
         public boolean reduceBob = true;
         /** Mouse rotation gain while zooming. */
-        public double cameraSpeed = 0.65;
+        public double cameraSpeed = 1.30;
         /** 0 = instant, 0.95 = very smooth. */
         public double cameraSmoothing = 0.25;
         /** Zoom transition duration in seconds (0 = instant). */
         public double transitionSeconds = 0.16;
-        public double fadeInSeconds = 0.08;
-        public double fadeOutSeconds = 0.20;
+        public double fadeInSeconds = 0.25;
+        public double fadeOutSeconds = 0.50;
         public double accelerationFraction = .25;
         public double decelerationFraction = .35;
         public java.util.List<dev.hs.eyeutils.features.SpeedCurve.Point> speedCurve = dev.hs.eyeutils.features.SpeedCurve.ramps(.25,.35);
@@ -151,14 +151,14 @@ public final class EyeConfig {
         if (petVision.color == null || !petVision.color.matches("(?i)^#[a-f0-9]{6}$")) petVision.color = "#6300C2";
         petVision.maxDistance = limit(petVision.maxDistance, 4, 128, 64);
         if (zoom.activation == null) zoom.activation = Activation.HOLD;
-        zoom.minFactor = limit(zoom.minFactor, 1, 32, 1.5);
-        zoom.maxFactor = limit(zoom.maxFactor, zoom.minFactor + 0.1, 64, 20);
-        zoom.factor = limit(zoom.factor, zoom.minFactor, zoom.maxFactor, 4);
+        zoom.minFactor = limit(zoom.minFactor, 1, 63.9, 6);
+        zoom.maxFactor = limit(zoom.maxFactor, zoom.minFactor + 0.1, 64, 64);
+        zoom.factor = limit(zoom.factor, zoom.minFactor, zoom.maxFactor, 6);
         // Prior versions used additive steps. Convert only the legacy schema.
         if (schemaVersion < 5) zoom.scrollStep = limit(zoom.scrollStep / Math.max(1, zoom.factor), .05, 1, .25);
-        zoom.scrollStep = limit(zoom.scrollStep, .05, 1, .25);
+        zoom.scrollStep = limit(zoom.scrollStep, .05, 1, .30);
         zoom.scrollSeconds = limit(zoom.scrollSeconds, 0, 1.5, .12);
-        zoom.cameraSpeed = limit(zoom.cameraSpeed, 0.1, 3, 0.65);
+        zoom.cameraSpeed = limit(zoom.cameraSpeed, 0.1, 3, 1.30);
         zoom.cameraSmoothing = limit(zoom.cameraSmoothing, 0, 0.95, 0.25);
         zoom.transitionSeconds = limit(zoom.transitionSeconds, 0, 1.5, 0.16);
         if (schemaVersion < 3) { // migrate a single legacy transition into two independent times
@@ -170,8 +170,8 @@ public final class EyeConfig {
             if (Math.abs(zoom.fadeInSeconds - .16) < .0001) zoom.fadeInSeconds = .08;
             zoom.rememberScroll = true;
         }
-        zoom.fadeInSeconds = limit(zoom.fadeInSeconds, 0, 3, 0.08);
-        zoom.fadeOutSeconds = limit(zoom.fadeOutSeconds, 0, 3, 0.20);
+        zoom.fadeInSeconds = limit(zoom.fadeInSeconds, 0, 3, 0.25);
+        zoom.fadeOutSeconds = limit(zoom.fadeOutSeconds, 0, 3, 0.50);
         zoom.accelerationFraction=limit(zoom.accelerationFraction,0,.5,.25);
         zoom.decelerationFraction=limit(zoom.decelerationFraction,0,.5,.35);
         zoom.speedCurve=dev.hs.eyeutils.features.SpeedCurve.ramps(zoom.accelerationFraction,zoom.decelerationFraction);

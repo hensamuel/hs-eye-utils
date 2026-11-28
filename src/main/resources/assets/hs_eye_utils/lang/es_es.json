@@ -351,5 +351,19 @@
   "heu.zoom.preview": "Velocidad de animación — vista previa",
   "heu.zoom.steady": "Estable",
   "heu.orbit.face_wasd": "Girar con WASD",
-  "heu.orbit.face_wasd.tip": "Orienta al jugador según WASD relativo a la cámara; desactivado usa el movimiento vanilla."
+  "heu.orbit.face_wasd.tip": "Orienta al jugador según WASD relativo a la cámara; desactivado usa el movimiento vanilla.",
+  "heu.config.transfer": "Ajustes JSON",
+  "heu.config.current": "Cargar actuales",
+  "heu.config.apply": "Aplicar texto",
+  "heu.config.export": "Exportar archivo",
+  "heu.config.import": "Leer archivo",
+  "heu.config.backup": "Leer copia",
+  "heu.config.loaded": "Texto cargado. Aplica para guardar.",
+  "heu.config.exported": "Archivo exportado.",
+  "heu.config.applied": "Ajustes aplicados.",
+  "heu.config.invalid": "Error: revisa JSON y versión.",
+  "heu.config.text_hint": "Ctrl+A / Ctrl+C / Ctrl+V en JSON",
+  "heu.config.file_hint": "Edita el archivo, lee y aplica.",
+  "heu.zoom.explain_start": "Inicio: tiempo hasta velocidad máxima.",
+  "heu.zoom.explain_end": "Final: tiempo hasta detenerse."
 }

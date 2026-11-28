@@ -61,6 +61,7 @@ public final class EyeSettingsScreen extends Screen {
                 select(1,1,()->tr("heu.text.pets_b937c")+visibility(cfg.petVision.mode),b->cfg.petVision.mode=EyeConfig.Visibility.values()[(cfg.petVision.mode.ordinal()+1)%3]);
                 slider(1,2,tr("heu.text.alcance_pets_987a2"),()->cfg.petVision.maxDistance,v->cfg.petVision.maxDistance=v,4,128);
                 addButton(rx,start+3*step,w,tr("heu.text.escolher_pets_individualmente_57702"),b->minecraft.gui.setScreen(new PetSelectionScreen(this)));
+                addButton(lw,start+4*step,w*2+6,tr("heu.config.transfer"),b->minecraft.gui.setScreen(new ConfigTransferScreen(this)));
             }
             case PETS -> {
                 toggle(0,0,tr("heu.text.lobos_b195e"),()->cfg.petVision.wolves,v->cfg.petVision.wolves=v);
@@ -172,7 +173,7 @@ public final class EyeSettingsScreen extends Screen {
                 addButton(0,start,w*2+6,tr("heu.text.abrir_os_atalhos_do_minecraft_72ca7"),b->minecraft.gui.setScreen(new KeyBindsScreen(this,minecraft.options)));
                 addButton(0,start+step,w*2+6,tr("heu.text.k_menu_n_noturna_p_pets_z_zoom_91307"),b->minecraft.gui.setScreen(new KeyBindsScreen(this,minecraft.options)));
                 addButton(0,start+2*step,w*2+6,tr("heu.text.v_fov_c_fixa_b_livre_g_cinema_0fc31"),b->minecraft.gui.setScreen(new KeyBindsScreen(this,minecraft.options)));
-                addButton(0,start+3*step,w*2+6,tr("heu.text.i_eye_inspect_6c418"),b->minecraft.gui.setScreen(new KeyBindsScreen(this,minecraft.options)));
+                addButton(0,start+3*step,w*2+6,tr("heu.config.transfer"),b->minecraft.gui.setScreen(new ConfigTransferScreen(this)));
                 addButton(0,start+4*step,w*2+6,tr("heu.text.recarregar_configuracoes_c3e7e"),b->{
                     FreeCameraFeature.setEnabled(minecraft,false);
                     OrbitCameraFeature.setEnabled(minecraft,false);

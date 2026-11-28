@@ -22,7 +22,7 @@ public abstract class MouseHandlerMixin {
     @Shadow private double accumulatedDY;
     @Unique private float hs$initialYaw, hs$initialPitch;
     @Unique private boolean hs$mouseCaptured,hs$orbitCaptured,hs$fixedWalking;
-    @Unique private float hs$oldYaw,hs$oldPitch;
+    @Unique private float hs$oldYaw,hs$oldPitch,hs$headYaw,hs$bodyYaw;
 
     @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
     private void hs$zoomWheel(long handle, double xoffset, double yoffset, CallbackInfo ci) {
@@ -53,6 +53,7 @@ public abstract class MouseHandlerMixin {
         hs$fixedWalking=FreeCameraFeature.walking(minecraft);
         if(hs$orbitCaptured){
             hs$oldYaw=minecraft.player.yRotO;hs$oldPitch=minecraft.player.xRotO;
+            hs$headYaw=minecraft.player.getYHeadRot();hs$bodyYaw=minecraft.player.yBodyRot;
             // Sample vanilla sensitivity without hitting the entity's pitch limit.
             minecraft.player.setXRot(0);
         }
@@ -76,6 +77,7 @@ public abstract class MouseHandlerMixin {
             minecraft.player.setYRot(hs$initialYaw);
             minecraft.player.setXRot(hs$initialPitch);
             minecraft.player.yRotO=hs$oldYaw; minecraft.player.xRotO=hs$oldPitch;
+            minecraft.player.setYHeadRot(hs$headYaw);minecraft.player.setYBodyRot(hs$bodyYaw);
             hs$orbitCaptured=false;
             OrbitCameraFeature.aimForInteraction(minecraft);
         }
