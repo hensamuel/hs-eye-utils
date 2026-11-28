@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "package": "dev.hs.eyeutils.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "CameraMixin",
+    "EntityGlowMixin",
+    "LightmapMixin",
+    "MouseHandlerMixin",
+    "GameRendererMixin",
+    "HungerHudMixin",
+    "MiningProgressAccessor",
+    "KeyboardInputMixin",
+    "FoodTooltipMixin",
+    "FoodTooltipComponentMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "FurnaceProgressAccessor"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "hs_eye_utils",
+  "version": "${version}",
+  "name": "HS Eye Utils",
+  "description": "Client vision and camera utilities with optional read-only Eye Inspect server support.",
+  "authors": [
+    "HS"
+  ],
+  "license": "Unlicense",
+  "environment": "*",
+  "entrypoints": {
+    "client": [
+      "dev.hs.eyeutils.HsEyeUtilsClient"
+    ],
+    "sodium:config_api_user": [
+      "dev.hs.eyeutils.sodium.SodiumIntegration"
+    ],
+    "main": [
+      "dev.hs.eyeutils.inspect.InspectServer"
+    ]
+  },
+  "mixins": [
+    "hs_eye_utils.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "sodium": "*"
+  },
+  "icon": "assets/hs_eye_utils/icon.png",
+  "contributors": [
+    "squeek502 (AppleSkin saturation artwork)"
+  ]
+}

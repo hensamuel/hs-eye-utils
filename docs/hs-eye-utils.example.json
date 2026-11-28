@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 11,
+  "nightVision": {
+    "enabled": false
+  },
+  "petVision": {
+    "enabled": true,
+    "mode": "OCCLUDED_ONLY",
+    "color": "#6300C2",
+    "maxDistance": 64.0,
+    "wolves": true,
+    "cats": true,
+    "parrots": true,
+    "mounts": true,
+    "nautiluses": true,
+    "ignoreGlass": true,
+    "selectedOnly": false,
+    "selectedPets": {
+      "550e8400-e29b-41d4-a716-446655440000": "Exemplo (substitua pelo UUID real)"
+    }
+  },
+  "zoom": {
+    "enabled": true,
+    "activation": "HOLD",
+    "active": false,
+    "factor": 4.0,
+    "minFactor": 1.5,
+    "maxFactor": 20.0,
+    "scrollStep": 0.25,
+    "cameraSpeed": 0.65,
+    "cameraSmoothing": 0.25,
+    "transitionSeconds": 0.16,
+    "fadeInSeconds": 0.08,
+    "fadeOutSeconds": 0.2,
+    "scrollSeconds": 0.12,
+    "rememberScroll": true,
+    "affectHand": false,
+    "reduceBob": true,
+    "speedCurve": [
+      {
+        "time": 0,
+        "speed": 0.2
+      },
+      {
+        "time": 0.5,
+        "speed": 0.9
+      },
+      {
+        "time": 1,
+        "speed": 0.1
+      }
+    ]
+  },
+  "fov": {
+    "enabled": false,
+    "degrees": 110.0
+  },
+  "freeCamera": {
+    "enabled": false,
+    "activation": "TOGGLE",
+    "removeBobbing": true,
+    "removeHurtShake": true
+  },
+  "orbitCamera": {
+    "enabled": false,
+    "activation": "TOGGLE",
+    "distance": 4.0,
+    "mouseSpeed": 1.0,
+    "mouseSmoothing": 0.1,
+    "cameraRelativeMovement": true,
+    "lockMovementHeading": true,
+    "thirdPersonDistanceEnabled": false,
+    "thirdPersonDistance": 4
+  },
+  "cinematic": {
+    "enabled": false,
+    "activation": "TOGGLE",
+    "preset": "SHOULDER_RIGHT",
+    "distance": 4,
+    "horizontal": 0.9,
+    "vertical": 0.35,
+    "yawOffset": 0,
+    "pitchOffset": -8,
+    "smoothing": 0.3,
+    "clipWalls": true,
+    "lookAtPlayer": true,
+    "stableView": true,
+    "adaptiveView": true,
+    "customFov": 0,
+    "profiles": {}
+  },
+  "hud": {
+    "showActiveFeatures": true,
+    "showFoodPreview": true,
+    "activeX": 0.015,
+    "activeY": 0.96,
+    "foodX": 0.5,
+    "foodY": 0.78,
+    "background": false,
+    "indicatorSize": 16,
+    "indicatorStyle": "ICONS",
+    "colorMode": "PER_FEATURE",
+    "indicatorColor": "#6300C2",
+    "featureColors": {},
+    "showCurrentSaturation": true,
+    "animateFoodPreview": true,
+    "tintIcons": false,
+    "showFoodTooltip": true
+  },
+  "inspector": {
+    "enabled": true,
+    "blocks": true,
+    "entities": true,
+    "showMod": true,
+    "showHealth": true,
+    "showGrowth": true,
+    "showRedstone": true,
+    "showTool": true,
+    "showDistance": false,
+    "showIcon": true,
+    "hideWithJade": true,
+    "opacity": 50,
+    "x": 0.5,
+    "y": 0.04,
+    "showMiningProgress": true,
+    "showMachineData": true,
+    "showItemResources": true,
+    "showBlockStates": true,
+    "showEntityDetails": true,
+    "showItemMod": true,
+    "detailsOnShift": true,
+    "showWorldFluids": false,
+    "showContainers": true,
+    "containersOnShift": true
+  }
+}
