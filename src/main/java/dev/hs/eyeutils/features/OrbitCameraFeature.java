@@ -124,6 +124,8 @@ public final class OrbitCameraFeature {
     public static boolean aimForInteraction(Minecraft mc){
         if(!active(mc)||moving||movementKeysDown(mc)||mc.gui.screen()!=null||!interactionHeld(mc))return false;
         mc.player.setYRot((float)(mc.player.getYRot()+Optics.angleDelta(mc.player.getYRot(),yaw)));
+        mc.player.setYHeadRot(mc.player.getYRot());
+        mc.player.setYBodyRot(mc.player.getYRot());
         mc.player.setXRot(pitch);
         return true;
     }
@@ -146,7 +148,10 @@ public final class OrbitCameraFeature {
         // During interaction, aim at the camera without changing the chosen world-space path.
         // Otherwise face the travel direction. Derive movement from the actual resulting yaw.
         double targetYaw=interactionHeld(mc)?yaw:moveHeading;
-        mc.player.setYRot((float)(mc.player.getYRot()+Optics.angleDelta(mc.player.getYRot(),targetYaw)));
+        float facing=(float)(mc.player.getYRot()+Optics.angleDelta(mc.player.getYRot(),targetYaw));
+        mc.player.setYRot(facing);
+        mc.player.setYHeadRot(facing);
+        mc.player.setYBodyRot(facing);
         if(interactionHeld(mc)||mc.player.isSwimming())mc.player.setXRot(pitch);
         double[] relative=Optics.relativeInput(mc.player.getYRot(),moveHeading,Math.min(1,length));
         return new net.minecraft.world.phys.Vec2((float)relative[0],(float)relative[1]);

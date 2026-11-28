@@ -1,6 +1,7 @@
 package dev.hs.eyeutils.mixin;
 
 import dev.hs.eyeutils.features.OrbitCameraFeature;
+import dev.hs.eyeutils.features.FreeCameraFeature;
 import dev.hs.eyeutils.compat.ModCompat;
 import dev.hs.eyeutils.features.ZoomFeature;
 import net.minecraft.client.Minecraft;
@@ -20,7 +21,7 @@ public abstract class MouseHandlerMixin {
     @Shadow private double accumulatedDX;
     @Shadow private double accumulatedDY;
     @Unique private float hs$initialYaw, hs$initialPitch;
-    @Unique private boolean hs$mouseCaptured,hs$orbitCaptured;
+    @Unique private boolean hs$mouseCaptured,hs$orbitCaptured,hs$fixedWalking;
     @Unique private float hs$oldYaw,hs$oldPitch;
 
     @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
@@ -38,6 +39,7 @@ public abstract class MouseHandlerMixin {
     @Inject(method = "turnPlayer", at = @At("HEAD"))
     private void hs$beforeTurning(double delta, CallbackInfo ci) {
         hs$orbitCaptured=false;
+        hs$fixedWalking=false;
         hs$mouseCaptured = minecraft.player != null && minecraft.gui.screen() == null;
         if (!hs$mouseCaptured) { ZoomFeature.clearMouse(); return; }
         if (minecraft.player.isScoping()) ZoomFeature.clearMouse();
@@ -48,6 +50,7 @@ public abstract class MouseHandlerMixin {
         hs$initialYaw = minecraft.player.getYRot();
         hs$initialPitch = minecraft.player.getXRot();
         hs$orbitCaptured=OrbitCameraFeature.active(minecraft);
+        hs$fixedWalking=FreeCameraFeature.walking(minecraft);
         if(hs$orbitCaptured){
             hs$oldYaw=minecraft.player.yRotO;hs$oldPitch=minecraft.player.xRotO;
             // Sample vanilla sensitivity without hitting the entity's pitch limit.
@@ -60,6 +63,13 @@ public abstract class MouseHandlerMixin {
         hs$mouseCaptured = false;
         float dy = minecraft.player.getYRot() - hs$initialYaw;
         float dp = minecraft.player.getXRot() - (hs$orbitCaptured?0:hs$initialPitch);
+        if (hs$fixedWalking) {
+            // Do not let mouse-look overwrite the keyboard-controlled travel facing.
+            minecraft.player.setYRot(hs$initialYaw);
+            minecraft.player.setYHeadRot(hs$initialYaw);
+            minecraft.player.setYBodyRot(hs$initialYaw);
+            hs$fixedWalking=false;
+        }
         if (hs$orbitCaptured) {
             OrbitCameraFeature.mouse(dy, dp);
             // Camera movement must not turn the real player in this mode.

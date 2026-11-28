@@ -82,12 +82,23 @@ public final class FreeCameraFeature {
         move.accept(anchor);
         rotate.accept(yaw, pitch);
     }
-    /** Movement follows the frozen view while player rotation remains independent. */
+    /** Face the direction of travel while keeping the anchored camera completely independent. */
+    public static boolean walking(Minecraft mc){
+        return active(mc)&&mc.gui.screen()==null&&!mc.player.isPassenger()&&!mc.player.isFallFlying()&&!mc.player.isScoping()
+            && ((mc.options.keyUp.isDown()!=mc.options.keyDown.isDown()) || (mc.options.keyLeft.isDown()!=mc.options.keyRight.isDown()))
+            && !mc.options.keyAttack.isDown()&&!mc.options.keyUse.isDown();
+    }
     public static net.minecraft.world.phys.Vec2 movement(Minecraft mc,net.minecraft.world.phys.Vec2 input){
         if(!active(mc)||mc.gui.screen()!=null||mc.player.isPassenger()||mc.player.isFallFlying()||mc.player.isScoping())return input;
         double length=Math.hypot(input.x,input.y);
         if(length<1e-6)return input;
         double heading=Optics.movementYaw(yaw,input.x,input.y);
+        if(!mc.options.keyAttack.isDown()&&!mc.options.keyUse.isDown()){
+            float facing=(float)(mc.player.getYRot()+Optics.angleDelta(mc.player.getYRot(),heading));
+            mc.player.setYRot(facing);
+            mc.player.setYHeadRot(facing);
+            mc.player.setYBodyRot(facing);
+        }
         double[] relative=Optics.relativeInput(mc.player.getYRot(),heading,Math.min(1,length));
         return new net.minecraft.world.phys.Vec2((float)relative[0],(float)relative[1]);
     }

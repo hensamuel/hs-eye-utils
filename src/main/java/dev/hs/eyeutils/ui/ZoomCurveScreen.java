@@ -32,7 +32,7 @@ public final class ZoomCurveScreen extends Screen {
     @Override protected void init(){
         drag=-1;
         graphW=Math.max(40,Math.min(320,width-28));
-        graphH=Math.max(20,Math.min(140,height-122));
+        graphH=Math.max(20,Math.min(140,height-168));
         left=(width-graphW)/2;top=29;
         int half=(graphW-4)/2,y=top+graphH+13;
         timeSlider=addRenderableWidget(new PointSlider(left,y,half,true));
@@ -41,8 +41,13 @@ public final class ZoomCurveScreen extends Screen {
         remove=addRenderableWidget(Button.builder(Component.translatable("heu.curve.remove"),b->removeSelected()).bounds(left+half+4,y+23,graphW-half-4,20).build());
         addRenderableWidget(Button.builder(Component.translatable("heu.curve.reset"),b->{points=new ArrayList<>(SpeedCurve.defaults());selected=1;changed();}).bounds(left,y+46,half,20).build());
         addRenderableWidget(Button.builder(Component.translatable("heu.curve.done"),b->onClose()).bounds(left+half+4,y+46,graphW-half-4,20).build());
+        addRenderableWidget(Button.builder(Component.translatable("heu.curve.linear"),b->preset(List.of(new Point(0,.5),new Point(.5,.5),new Point(1,.5)))).bounds(left,y+69,half,20).build());
+        addRenderableWidget(Button.builder(Component.translatable("heu.curve.smooth"),b->preset(List.of(new Point(0,0),new Point(.5,1),new Point(1,0)))).bounds(left+half+4,y+69,graphW-half-4,20).build());
+        addRenderableWidget(Button.builder(Component.translatable("heu.curve.faststart"),b->preset(List.of(new Point(0,1),new Point(.5,.5),new Point(1,0)))).bounds(left,y+92,half,20).build());
+        addRenderableWidget(Button.builder(Component.translatable("heu.curve.fastend"),b->preset(List.of(new Point(0,0),new Point(.5,.5),new Point(1,1)))).bounds(left+half+4,y+92,graphW-half-4,20).build());
         sync();
     }
+    private void preset(List<Point> values){points=new ArrayList<>(values);selected=1;changed();}
     private final class PointSlider extends AbstractSliderButton {
         private final boolean time;
         PointSlider(int x,int y,int w,boolean time){
@@ -90,7 +95,8 @@ public final class ZoomCurveScreen extends Screen {
         double t=((System.nanoTime()-previewStart)/1e9%2)/2;
         int marker=px(t),progressY=py(SpeedCurve.progress(points,t));
         g.fill(marker-1,progressY-1,marker+2,progressY+2,0xFFFFFFFF);
-        g.centeredText(font,tr("heu.curve.speed")+" / "+tr("heu.curve.progress")+" • "+(selected+1)+"/"+points.size(),width/2,top+graphH+3,0xFFCCCCCC);
+        g.centeredText(font,tr("heu.curve.speed")+" • "+Math.round(points.get(selected).speed()*100)+"%",left+graphW/4,top+graphH+3,0xFFBA72FF);
+        g.centeredText(font,tr("heu.curve.progress"),left+3*graphW/4,top+graphH+3,0xFF71C89B);
     }
     private void edit(int i,double x,double y){
         if(i==0)x=0;else if(i==points.size()-1)x=1;
