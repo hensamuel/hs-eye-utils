@@ -18,7 +18,7 @@ public final class CameraProfilesScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal(tr("heu.camera.preset_save")+" "+id),b->{c.profiles.put(id,new EyeConfig.CameraProfile(c.distance,c.horizontal,c.vertical,c.yawOffset,c.pitchOffset,c.smoothing,c.clipWalls,c.lookAtPlayer,c.customFov));ConfigManager.save();rebuildWidgets();}).bounds(x,row,w,20).build());
             addRenderableWidget(Button.builder(Component.literal(tr("heu.camera.preset_load")+" "+id),b->{var p=c.profiles.get(id);if(p==null)return;c.preset=EyeConfig.CameraPreset.CUSTOM;c.distance=p.distance();c.horizontal=p.horizontal();c.vertical=p.vertical();c.yawOffset=p.yaw();c.pitchOffset=p.pitch();c.smoothing=p.smoothing();c.clipWalls=p.collision();c.lookAtPlayer=p.lookAtPlayer();c.customFov=p.fov();ConfigManager.save();rebuildWidgets();}).bounds(x+w+6,row,w,20).build()).active=c.profiles.containsKey(id);
         }
-        addRenderableWidget(new AbstractSliderButton(x,y+92,w*2+6,Component.empty(),c.customFov/170){
+        addRenderableWidget(new AbstractSliderButton(x,y+92,w*2+6,20,Component.empty(),c.customFov/170.0){
             {updateMessage();}
             @Override protected void updateMessage(){setMessage(Component.literal("FOV: "+(c.customFov<30?"—":Integer.toString((int)c.customFov))));}
             @Override protected void applyValue(){c.customFov=Math.round(value*170);ConfigManager.save();}
