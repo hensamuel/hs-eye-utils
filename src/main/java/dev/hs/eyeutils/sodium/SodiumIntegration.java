@@ -145,7 +145,7 @@ public final class SodiumIntegration implements ConfigEntryPoint {
                 .setStorageHandler(ConfigManager::save)
                 .setBinding(v -> ConfigManager.get().zoom.minFactor = v / 10d, () -> (int)Math.round(ConfigManager.get().zoom.minFactor * 10))
                 .setDefaultValue(60)
-                .setRange(10, 320, 1)
+                .setRange(10, 639, 1)
                 .setValueFormatter(v -> Component.literal(String.format(java.util.Locale.ROOT, "%.2f", v / 10d))))
                         .addOption(b.createIntegerOption(id("zoom_max"))
                 .setName(Component.translatable("heu.text.ampliacao_maxima_5de64"))

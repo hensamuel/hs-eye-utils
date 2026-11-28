@@ -38,8 +38,8 @@ public final class ConfigManager {
         if(root.has("schemaVersion")){
             var v=root.get("schemaVersion");
             if(!v.isJsonPrimitive()||!v.getAsJsonPrimitive().isNumber()||!v.getAsString().matches("[0-9]+"))throw new IllegalArgumentException("Invalid schemaVersion");
-            int version=v.getAsInt();
-            if(version>new EyeConfig().schemaVersion)throw new IllegalArgumentException("Newer schemaVersion: "+version);
+            var version=new java.math.BigInteger(v.getAsString());
+            if(version.signum()<=0||version.compareTo(java.math.BigInteger.valueOf(new EyeConfig().schemaVersion))>0)throw new IllegalArgumentException("Newer schemaVersion: "+version);
         } else root.addProperty("schemaVersion",1);
         boolean recognized=false;
         for(String key:new String[]{"zoom","orbitCamera","freeCamera","cinematic","hud","inspector","nightVision","petVision","fov"}){
@@ -84,6 +84,7 @@ public final class ConfigManager {
     public static String exportText(){return COMPACT.toJson(portable(config));}
     public static void exportFile()throws IOException{writeAtomic(sharePath(),GSON.toJson(portable(config)));}
     public static String readShareFile()throws IOException{return readLimited(sharePath());}
+    public static String readBackupFile()throws IOException{return readLimited(backupPath());}
     public static EyeConfig validateImport(String text){return portable(parse(text));}
     /** Validate before replacing; write backup and new settings before swapping the live reference. */
     public static void applyImport(EyeConfig next)throws IOException{

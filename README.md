@@ -20,6 +20,10 @@ Use Minecraft Java 26.3, Fabric Loader e Fabric API. Para compilar o código, us
 
 A versão ainda requer validação no jogo. A consulta de inventários em servidores dedicados depende da autorização do administrador; veja o changelog.
 
+## Compartilhar configurações
+
+No menu próprio (K → Visão ou Controles → Configurações JSON) ou na página correspondente do Sodium, copie/cole o texto JSON ou exporte o arquivo `config/hs-eye-utils-share.json`. Para importar, substitua esse arquivo, selecione **Ler arquivo** e depois **Aplicar texto**. Um backup é salvo em `config/hs-eye-utils-before-import.json`. O editor usa JSON compacto; o arquivo exportado é formatado para editores externos. As preferências de atalhos do Minecraft em `options.txt` não fazem parte do perfil. Câmeras ativas são desligadas ao importar. Para evitar estados antigos do Sodium após a troca, o menu próprio abre ao concluir uma importação.
+
 ## English
 
 HS Eye Utils is an experimental visual, camera and HUD utility mod for Minecraft Java 26.3 / Fabric. Sodium is optional. Features include night vision, configurable zoom, FOV, owned-pet highlighting, camera modes, food previews and Eye Inspect. Build with JDK 25 and the Gradle Wrapper. Python is used only for development tools. In-game validation is pending. See the changelog for server-side inventory inspection restrictions.

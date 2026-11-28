@@ -17,7 +17,7 @@ public final class ConfigTransferScreen extends Screen {
     private final Screen parent;
     private EditBox json;
     private String draft,status="";
-    private boolean error;
+    private boolean error, applied;
     public ConfigTransferScreen(Screen parent){
         super(Component.translatable("heu.config.transfer"));this.parent=parent;draft=ConfigManager.exportText();
     }
@@ -34,7 +34,7 @@ public final class ConfigTransferScreen extends Screen {
             json.setValue(new com.google.gson.Gson().toJson(next));ok("heu.config.loaded");
         }catch(Exception e){fail(e);}});
         button(x,104,w,"heu.config.backup",()->{try{
-            var next=ConfigManager.validateImport(java.nio.file.Files.readString(ConfigManager.backupPath()));
+            var next=ConfigManager.validateImport(ConfigManager.readBackupFile());
             json.setValue(new com.google.gson.Gson().toJson(next));ok("heu.config.loaded");
         }catch(Exception e){fail(e);}});
         button(width/2-60,height-24,120,"heu.curve.done",this::onClose);
@@ -53,7 +53,7 @@ public final class ConfigTransferScreen extends Screen {
             CinematicCameraFeature.setEnabled(minecraft,false);
             ZoomFeature.resetTransient();
             ConfigManager.applyImport(next);
-            json.setValue(ConfigManager.exportText());ok("heu.config.applied");
+            json.setValue(ConfigManager.exportText());applied=true;ok("heu.config.applied");
         }catch(Exception e){fail(e);}
     }
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float dt){
@@ -65,5 +65,5 @@ public final class ConfigTransferScreen extends Screen {
         g.centeredText(font,status,width/2,153,error?0xFFFF6666:0xFF88DD99);
     }
     @Override public boolean isPauseScreen(){return false;}
-    @Override public void onClose(){minecraft.gui.setScreen(parent);}
+    @Override public void onClose(){minecraft.gui.setScreen(applied?new EyeSettingsScreen(null):parent);}
 }
