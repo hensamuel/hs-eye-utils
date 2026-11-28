@@ -1,6 +1,5 @@
 package dev.hs.eyeutils.mixin;
 
-import dev.hs.eyeutils.features.FreeCameraFeature;
 import dev.hs.eyeutils.features.OrbitCameraFeature;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.ClientInput;
@@ -12,21 +11,16 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Keep the movement vector and directional input flags consistent after camera remapping. */
+/** Only the orbital camera may remap vanilla movement and directional flags. */
 @Mixin(KeyboardInput.class)
 public abstract class KeyboardInputMixin extends ClientInput {
     @Inject(method="tick",at=@At("TAIL"))
     private void hs$cameraRelativeMovement(CallbackInfo ci){
         Minecraft mc=Minecraft.getInstance();
         if(mc.player==null || mc.player.input!=(Object)this || mc.gui.screen()!=null)return;
-        boolean orbit=OrbitCameraFeature.active(mc);
-        boolean fixed=FreeCameraFeature.active(mc);
-        if(!orbit&&!fixed){
-            OrbitCameraFeature.movement(mc,moveVector); // clear transient movement state
-            return;
-        }
         Vec2 original=moveVector;
-        Vec2 adjusted=orbit?OrbitCameraFeature.movement(mc,original):FreeCameraFeature.movement(mc,original);
+        // The feature returns the original vector and clears transient state when inactive.
+        Vec2 adjusted=OrbitCameraFeature.movement(mc,original);
         if(adjusted==original)return;
         moveVector=adjusted;
         // Vanilla also reads the digital directions (e.g. movement/sprint bookkeeping).
