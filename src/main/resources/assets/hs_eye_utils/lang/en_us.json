@@ -328,5 +328,17 @@
   "heu.camera.profiles": "Custom presets",
   "heu.camera.thirdperson": "Third-person distance",
   "heu.curve.add": "Add point",
-  "heu.curve.remove": "Remove point"
+  "heu.curve.remove": "Remove point",
+  "heu.curve.shared": "Shared curve: zoom in, out and scroll",
+  "heu.curve.phase_start": "Start",
+  "heu.curve.phase_middle": "Middle",
+  "heu.curve.phase_end": "End",
+  "heu.curve.point_time": "Time",
+  "heu.curve.point_speed": "Weight",
+  "heu.curve.speed_axis": "↑ Faster",
+  "heu.curve.progress_axis": "Actual progress →",
+  "heu.curve.point": "Point",
+  "heu.curve.accelerate": "speeds up",
+  "heu.curve.decelerate": "slows down",
+  "heu.curve.constant": "steady"
 }

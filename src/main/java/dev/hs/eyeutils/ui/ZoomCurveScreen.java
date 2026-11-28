@@ -13,7 +13,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
-import java.util.List;
 
 /** Shared speed curve editor. Endpoints retain their time; all speeds remain editable. */
 public final class ZoomCurveScreen extends Screen {
@@ -31,23 +30,18 @@ public final class ZoomCurveScreen extends Screen {
     }
     @Override protected void init(){
         drag=-1;
-        graphW=Math.max(40,Math.min(320,width-28));
-        graphH=Math.max(20,Math.min(140,height-168));
-        left=(width-graphW)/2;top=29;
-        int half=(graphW-4)/2,y=top+graphH+13;
+        graphW=Math.max(40,Math.min(340,width-24));
+        graphH=Math.max(20,Math.min(145,height-157));
+        left=(width-graphW)/2;top=50;
+        int half=(graphW-4)/2,y=top+graphH+38;
         timeSlider=addRenderableWidget(new PointSlider(left,y,half,true));
         speedSlider=addRenderableWidget(new PointSlider(left+half+4,y,graphW-half-4,false));
         add=addRenderableWidget(Button.builder(Component.translatable("heu.curve.add"),b->insertBetween()).bounds(left,y+23,half,20).build());
         remove=addRenderableWidget(Button.builder(Component.translatable("heu.curve.remove"),b->removeSelected()).bounds(left+half+4,y+23,graphW-half-4,20).build());
         addRenderableWidget(Button.builder(Component.translatable("heu.curve.reset"),b->{points=new ArrayList<>(SpeedCurve.defaults());selected=1;changed();}).bounds(left,y+46,half,20).build());
         addRenderableWidget(Button.builder(Component.translatable("heu.curve.done"),b->onClose()).bounds(left+half+4,y+46,graphW-half-4,20).build());
-        addRenderableWidget(Button.builder(Component.translatable("heu.curve.linear"),b->preset(List.of(new Point(0,.5),new Point(.5,.5),new Point(1,.5)))).bounds(left,y+69,half,20).build());
-        addRenderableWidget(Button.builder(Component.translatable("heu.curve.smooth"),b->preset(List.of(new Point(0,0),new Point(.5,1),new Point(1,0)))).bounds(left+half+4,y+69,graphW-half-4,20).build());
-        addRenderableWidget(Button.builder(Component.translatable("heu.curve.faststart"),b->preset(List.of(new Point(0,1),new Point(.5,.5),new Point(1,0)))).bounds(left,y+92,half,20).build());
-        addRenderableWidget(Button.builder(Component.translatable("heu.curve.fastend"),b->preset(List.of(new Point(0,0),new Point(.5,.5),new Point(1,1)))).bounds(left+half+4,y+92,graphW-half-4,20).build());
         sync();
     }
-    private void preset(List<Point> values){points=new ArrayList<>(values);selected=1;changed();}
     private final class PointSlider extends AbstractSliderButton {
         private final boolean time;
         PointSlider(int x,int y,int w,boolean time){
@@ -55,7 +49,7 @@ public final class ZoomCurveScreen extends Screen {
             this.time=time;updateMessage();
         }
         @Override protected void updateMessage(){
-            setMessage(Component.literal(tr(time?"heu.curve.time":"heu.curve.speed")+" "+Math.round(value*100)+"%"));
+            setMessage(Component.literal(tr(time?"heu.curve.point_time":"heu.curve.point_speed")+" "+Math.round(value*100)+"%"));
         }
         @Override protected void applyValue(){
             Point p=points.get(selected);
@@ -84,19 +78,40 @@ public final class ZoomCurveScreen extends Screen {
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float dt){
         super.extractRenderState(g,mx,my,dt);
         g.centeredText(font,tr("heu.curve.editor"),width/2,3,0xFFFFFFFF);
-        g.centeredText(font,tr("heu.curve.speedhint"),width/2,15,0xFFCCCCCC);
+        g.centeredText(font,tr("heu.curve.shared"),width/2,15,0xFFCCCCCC);
+        var zoom=ConfigManager.get().zoom;
+        String times=tr("heu.curve.in")+" "+Math.round(zoom.fadeInSeconds*1000)+"ms · "+tr("heu.curve.out")+" "+Math.round(zoom.fadeOutSeconds*1000)+"ms · Scroll "+Math.round(zoom.scrollSeconds*1000)+"ms";
+        g.centeredText(font,times,width/2,27,0xFFAAAAAA);
+        g.centeredText(font,tr("heu.curve.phase_start"),left+graphW/6,39,0xFFE2CCFF);
+        g.centeredText(font,tr("heu.curve.phase_middle"),left+graphW/2,39,0xFFE2CCFF);
+        g.centeredText(font,tr("heu.curve.phase_end"),left+5*graphW/6,39,0xFFE2CCFF);
         g.fill(left,top,left+graphW+1,top+graphH+1,0xFF181420);
         for(int i=0;i<=4;i++){int x=px(i/4d),y=py(i/4d);g.fill(x,top,x+1,top+graphH+1,0xFF42354F);g.fill(left,y,left+graphW+1,y+1,0xFF42354F);}
         // Purple = speed. Green = normalized accumulated progress (the real easing).
         int prev=py(0);
         for(int x=1;x<=graphW;x++){int y=py(SpeedCurve.progress(points,(double)x/graphW));line(g,left+x-1,prev,left+x,y,0xFF71C89B);prev=y;}
-        for(int i=1;i<points.size();i++){Point a=points.get(i-1),b=points.get(i);line(g,px(a.time()),py(a.speed()),px(b.time()),py(b.speed()),0xFFBA72FF);}
+        // Emphasize the segments affected by the selected point.
+        for(int i=1;i<points.size();i++){
+            Point a=points.get(i-1),b=points.get(i);
+            line(g,px(a.time()),py(a.speed()),px(b.time()),py(b.speed()),i==selected||i==selected+1?0xFFFFD36A:0xFFBA72FF);
+        }
         for(int i=0;i<points.size();i++){Point p=points.get(i);int x=px(p.time()),y=py(p.speed());g.fill(x-4,y-4,x+5,y+5,i==selected?0xFFFFD36A:0xFFFFFFFF);g.fill(x-2,y-2,x+3,y+3,0xFF6300C2);}
         double t=((System.nanoTime()-previewStart)/1e9%2)/2;
         int marker=px(t),progressY=py(SpeedCurve.progress(points,t));
         g.fill(marker-1,progressY-1,marker+2,progressY+2,0xFFFFFFFF);
-        g.centeredText(font,tr("heu.curve.speed")+" • "+Math.round(points.get(selected).speed()*100)+"%",left+graphW/4,top+graphH+3,0xFFBA72FF);
-        g.centeredText(font,tr("heu.curve.progress"),left+3*graphW/4,top+graphH+3,0xFF71C89B);
+        int bottom=top+graphH;
+        g.centeredText(font,tr("heu.curve.speed_axis"),left+graphW/4,bottom+3,0xFFBA72FF);
+        g.centeredText(font,tr("heu.curve.progress_axis"),left+3*graphW/4,bottom+3,0xFF71C89B);
+        Point current=points.get(selected);
+        String phase=selected==0?tr("heu.curve.phase_start"):selected==points.size()-1?tr("heu.curve.phase_end"):tr("heu.curve.point")+" "+(selected+1);
+        g.centeredText(font,phase+" · "+tr("heu.curve.point_time")+" "+Math.round(current.time()*100)+"% · "+tr("heu.curve.point_speed")+" "+Math.round(current.speed()*100)+"%",width/2,bottom+14,0xFFFFD36A);
+        String before=selected>0?segment(points.get(selected-1),current):"";
+        String after=selected<points.size()-1?segment(current,points.get(selected+1)):"";
+        g.centeredText(font,before+(before.isEmpty()||after.isEmpty()?"":"  |  ")+after,width/2,bottom+25,0xFFFFD36A);
+    }
+    private String segment(Point a,Point b){
+        String change=Math.abs(b.speed()-a.speed())<.0001?tr("heu.curve.constant"):b.speed()>a.speed()?tr("heu.curve.accelerate"):tr("heu.curve.decelerate");
+        return Math.round(a.time()*100)+"–"+Math.round(b.time()*100)+"% "+change;
     }
     private void edit(int i,double x,double y){
         if(i==0)x=0;else if(i==points.size()-1)x=1;

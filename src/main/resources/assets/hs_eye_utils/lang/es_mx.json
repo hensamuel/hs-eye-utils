@@ -328,5 +328,17 @@
   "heu.camera.profiles": "Preajustes personalizados",
   "heu.camera.thirdperson": "Distancia en tercera persona",
   "heu.curve.add": "Agregar punto",
-  "heu.curve.remove": "Eliminar punto"
+  "heu.curve.remove": "Eliminar punto",
+  "heu.curve.shared": "Misma curva: entrada, salida y rueda",
+  "heu.curve.phase_start": "Inicio",
+  "heu.curve.phase_middle": "Mitad",
+  "heu.curve.phase_end": "Final",
+  "heu.curve.point_time": "Tiempo",
+  "heu.curve.point_speed": "Peso",
+  "heu.curve.speed_axis": "↑ Más rápido",
+  "heu.curve.progress_axis": "Progreso real →",
+  "heu.curve.point": "Punto",
+  "heu.curve.accelerate": "acelera",
+  "heu.curve.decelerate": "desacelera",
+  "heu.curve.constant": "constante"
 }
