@@ -43,7 +43,7 @@ public final class InspectClient {
         boolean valid=mc.level!=null&&mc.player!=null&&mc.gui.screen()==null&&!mc.gui.hud.isHidden()
             &&config.inspector.enabled&&(config.inspector.blocks||config.inspector.entities)&&(config.inspector.showMachineData||config.inspector.showContainers)
             &&(!dev.hs.eyeutils.compat.ModCompat.POLICY.fixed()||!config.freeCamera.enabled)&&!config.orbitCamera.enabled&&!config.cinematic.enabled
-            &&!(config.inspector.hideWithJade&&net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jade"));
+            &&!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jade");
         if(valid&&config.inspector.entities&&config.inspector.showContainers&&(!config.inspector.containersOnShift||mc.options.keyShift.isDown())&&mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult eh&&ClientPlayNetworking.canSend(InspectProtocol.EntityRequest.TYPE)){
             var e=eh.getEntity();
             if(!(e instanceof net.minecraft.world.entity.vehicle.ContainerEntity||e instanceof net.minecraft.world.entity.animal.equine.AbstractChestedHorse)){clear();return;}
