@@ -2,9 +2,9 @@
 
 [English](#english) | [Releases](https://github.com/hensamuel/hs-eye-utils/releases)
 
-Mod de utilidades visuais, câmera e HUD para Minecraft Java 26.3 com Fabric. Sodium é opcional. A versão atual é **0.13.0-dev**, experimental.
+Mod de utilidades visuais, câmera e HUD para Minecraft Java 26.3 com Fabric. Sodium é opcional. A versão atual é **0.13.1-dev**, experimental.
 
-Alterações desta versão: [0.13.0-dev](docs/CHANGELOG-0.13.0-dev.md).
+Alterações desta versão: [0.13.1-dev](docs/CHANGELOG-0.13.1-dev.md).
 
 ## Funcionalidades
 
@@ -126,7 +126,7 @@ O HS Eye Utils funciona no cliente sem instalação obrigatória no servidor. A 
 
 ## Alterações desta versão
 
-- **C (câmera fixa)** — captura a pose da câmera que estava efetivamente renderizada quando o atalho foi acionado, antes de alternar a terceira pessoa. Guarda coordenadas e yaw/pitch somente em memória, suprime bob de caminhada/dano (opcional). Ao desativar, restaura perspectiva anterior. A câmera não acompanha o jogador.
+- **C (câmera fixa)** — captura a pose da câmera que estava efetivamente renderizada quando o atalho foi acionado, antes de alternar a terceira pessoa. Guarda coordenadas e yaw/pitch somente em memória, suprime bob de caminhada/dano (opcional). Ao desativar, restaura perspectiva anterior. A câmera não acompanha o jogador. WASD e mouse mantêm os controles vanilla; somente a câmera livre altera a direção do movimento.
 - **B (câmera em terceira pessoa independente)** — orbita 360° sem mover a orientação do avatar quando somente o mouse gira, com distâncias, sensibilidade e suavização. A opção de WASD relativo à câmera aproxima parte do comportamento do Better Third Person; **o controle de caminhada em oito direções ainda precisa de validação e refinamento**, não é uma reprodução integral desse mod.
 - **G (câmera cinematográfica)** — presets nos ombros, laterais, alto, baixo, frente e posição personalizada. Ajustes de distância, deslocamentos, ângulos, suavização e colisão. Exclusiva em relação a B e C.
 - **Z (zoom)** — scroll para ampliação, limites mínimo/máximo, fade-in e fade-out independentes, velocidade e suavidade de giro do mouse, segurando/alternando.
