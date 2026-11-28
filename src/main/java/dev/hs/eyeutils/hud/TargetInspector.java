@@ -63,7 +63,7 @@ public final class TargetInspector {
     }
     private static void draw(GuiGraphicsExtractor g){
         var mc=Minecraft.getInstance();var cfg=ConfigManager.get();var c=cfg.inspector;
-        if(!c.enabled||(JADE_PRESENT&&c.hideWithJade)||mc.player==null||mc.level==null||mc.gui.hud.isHidden()||mc.gui.screen()!=null)return;
+        if(!c.enabled||JADE_PRESENT||mc.player==null||mc.level==null||mc.gui.hud.isHidden()||mc.gui.screen()!=null)return;
         if((dev.hs.eyeutils.compat.ModCompat.POLICY.fixed()&&cfg.freeCamera.enabled)||cfg.orbitCamera.enabled||cfg.cinematic.enabled)return;
         Panel panel=read(mc,c);if(panel==null)return;
         var inventory=dev.hs.eyeutils.inspect.ContainerReading.NONE;
@@ -181,7 +181,7 @@ public final class TargetInspector {
         if(!p.mod().isEmpty())w=Math.max(w,font.width(p.mod()));
         if(p.hp()>=0)w=Math.max(w,hearts(p)>10?12+font.width(healthText(p)):hearts(p)*8+1);
         if(p.armor()>0)w=Math.max(w,armorIcons(p)>10?12+font.width(Integer.toString(p.armor())):armorIcons(p)*8+1);
-        return Math.min(Math.max(1,g.guiWidth()-8),Math.max(84,w+12+iconOffset(p,c)));
+        return Math.min(Math.max(1,g.guiWidth()-8),Math.max(84,(int)Math.round((w+12+iconOffset(p,c))*c.widthFactor)));
     }
     public static int panelHeight(Panel p){return Math.max(26,17+p.lines().stream().mapToInt(Line::height).sum()+(p.hp()>=0?11:0)+(p.armor()>0?11:0)+(!p.mod().isEmpty()?11:0));}
     public static void render(GuiGraphicsExtractor g,Panel p,EyeConfig.Inspector c){render(g,p,c,0);}
@@ -190,13 +190,13 @@ public final class TargetInspector {
         int x=Math.clamp((int)Math.round((g.guiWidth()-w)*c.x),0,Math.max(0,g.guiWidth()-w));
         int y=Math.clamp((int)Math.round((g.guiHeight()-h-reserved)*c.y),0,Math.max(0,g.guiHeight()-h-reserved));
         int alpha=InspectMath.alpha(c.opacity);
-        g.fill(x,y,x+w,y+h,(alpha<<24)|0x100D16);
-        int border=(Math.min(255,alpha+35)<<24)|(PURPLE&0xFFFFFF);
+        g.fill(x,y,x+w,y+h,(alpha<<24)|rgb(c.backgroundColor));
+        int border=(Math.min(255,alpha+35)<<24)|rgb(c.accentColor);
         g.fill(x,y,x+w,y+1,border);g.fill(x,y+h-1,x+w,y+h,border);
         g.fill(x,y+1,x+1,y+h-1,border);g.fill(x+w-1,y+1,x+w,y+h-1,border);
         int offset=iconOffset(p,c),textX=x+6+offset,avail=Math.max(1,w-(textX-x)-5);
         if(offset>0)g.fakeItem(p.icon(),x+5,y+5);
-        g.text(font,fit(p.title(),font,avail),textX,y+4,0xFFFFFFFF,true);
+        g.text(font,fit(p.title(),font,avail),textX,y+4,0xFF000000|rgb(c.titleColor),true);
         int lineY=y+15;
         if(p.hp()>=0){drawHealth(g,p,textX,lineY,avail);lineY+=11;}
         if(p.armor()>0){drawArmor(g,p,textX,lineY,avail);lineY+=11;}
@@ -207,11 +207,11 @@ public final class TargetInspector {
             if(line.fraction()>=0&&avail>=5){int bar=Math.max(0,Math.min(avail,Math.round(avail*line.fraction())));g.fill(textX,lineY+10,textX+avail,lineY+13,0x503E354B);if(bar>0)g.fill(textX,lineY+10,textX+bar,lineY+13,line.color());}
             lineY+=line.height();
         }
-        if(!p.mod().isEmpty())g.text(font,Component.literal(fit(p.mod(),font,avail)).withStyle(net.minecraft.ChatFormatting.ITALIC),textX,lineY,SOURCE,true);
+        if(!p.mod().isEmpty())g.text(font,Component.literal(fit(p.mod(),font,avail)).withStyle(net.minecraft.ChatFormatting.ITALIC),textX,lineY,0xFF000000|rgb(c.accentColor),true);
         if(p.mining()>=0&&w>2){
             int barW=w-2,fill=Math.round(barW*p.mining());
             g.fill(x+1,y+h-3,x+w-1,y+h-1,0x80432C5C);
-            if(fill>0)g.fill(x+1,y+h-3,x+1+fill,y+h-1,PURPLE);
+            if(fill>0)g.fill(x+1,y+h-3,x+1+fill,y+h-1,0xFF000000|rgb(c.accentColor));
         }
     }
     private static void renderInventory(GuiGraphicsExtractor g,Panel p,EyeConfig.Inspector c,dev.hs.eyeutils.inspect.ContainerReading inventory,int columns,int gridHeight){
@@ -219,7 +219,7 @@ public final class TargetInspector {
         int w=Math.max(panelWidth(g,p,c),columns*18+8),h=panelHeight(p);w=Math.min(g.guiWidth(),w);
         int x=Math.clamp((int)Math.round((g.guiWidth()-w)*c.x),0,Math.max(0,g.guiWidth()-w));
         int y=Math.clamp((int)Math.round((g.guiHeight()-h-gridHeight)*c.y),0,Math.max(0,g.guiHeight()-h-gridHeight))+h;
-        g.fill(x,y,x+w,y+gridHeight,(InspectMath.alpha(c.opacity)<<24)|0x100D16);
+        g.fill(x,y,x+w,y+gridHeight,(InspectMath.alpha(c.opacity)<<24)|rgb(c.backgroundColor));
         var font=Minecraft.getInstance().font;g.text(font,fit(tr("heu.container.slots",inventory.slots().size(),inventory.size()),font,w-8),x+4,y+2,0xFFFFFFFF,true);
         for(int i=0;i<inventory.size();i++){int sx=x+4+(i%columns)*18,sy=y+12+(i/columns)*18;g.fill(sx,sy,sx+17,sy+17,0xAA51475D);}
         for(var slot:inventory.slots()){var id=Identifier.tryParse(slot.item());var item=id==null?Items.AIR:BuiltInRegistries.ITEM.getValue(id);if(item==null||item==Items.AIR)continue;int sx=x+4+(slot.index()%columns)*18,sy=y+12+(slot.index()/columns)*18;g.fakeItem(new ItemStack(item),sx,sy);if(slot.count()>1){String n=Integer.toString(slot.count());g.text(font,n,sx+17-font.width(n),sy+8,0xFFFFFFFF,true);}}
@@ -249,5 +249,6 @@ public final class TargetInspector {
         }
         for(int i=0;i<armorIcons(p);i++)sprite(g,InspectMath.iconFill(p.armor(),i)==2?"hud/armor_full":"hud/armor_half",x+i*8,y);
     }
+    private static int rgb(String color){return Integer.parseInt(color.substring(1),16);}
     private static String fit(String text,net.minecraft.client.gui.Font font,int width){if(font.width(text)<=width)return text;int end=text.length();while(end>0&&font.width(text.substring(0,end)+"…")>width)end=text.offsetByCodePoints(end,-1);return text.substring(0,end)+"…";}
 }
