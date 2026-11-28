@@ -1,3 +1,33 @@
+# HS Eye Utils
+
+[English](#english) | [Releases](https://github.com/hensamuel/hs-eye-utils/releases) | [Compilações](https://github.com/hensamuel/hs-eye-utils/actions)
+
+Mod de utilidades visuais, câmera e HUD para Minecraft Java 26.3 com Fabric. Sodium é opcional. A versão atual é **0.10.0-dev**, experimental.
+
+## Funcionalidades
+
+- Visão noturna, zoom configurável e FOV.
+- Pet ESP para pets próprios, câmeras independentes e cinematográficas.
+- HUD, prévias de alimentação e Eye Inspect.
+- Menu próprio e integração opcional com Sodium.
+- Idiomas: português brasileiro, inglês e espanhol.
+
+## Instalação e compilação
+
+Use Minecraft Java 26.3, Fabric Loader e Fabric API. Para compilar o código, use JDK 25 e o Gradle Wrapper: `bash gradlew clean build`. O JAR fica em `build/libs/`. Python é apenas uma ferramenta auxiliar de desenvolvimento.
+
+A versão ainda requer validação no jogo. A consulta de inventários em servidores dedicados depende da autorização do administrador; veja o changelog.
+
+## English
+
+HS Eye Utils is an experimental visual, camera and HUD utility mod for Minecraft Java 26.3 / Fabric. Sodium is optional. Features include night vision, configurable zoom, FOV, owned-pet highlighting, camera modes, food previews and Eye Inspect. Build with JDK 25 and the Gradle Wrapper. Python is used only for development tools. In-game validation is pending. See the changelog for server-side inventory inspection restrictions.
+
+License: The Unlicense; third-party credits are preserved in [THIRD_PARTY_NOTICES](src/main/resources/THIRD_PARTY_NOTICES.md).
+
+---
+
+## Histórico de desenvolvimento (português)
+
 # HS Eye Utils 0.10.0-dev — experimental
 
 Minecraft Java 26.3 / Fabric / JDK 25. Código-fonte sob The Unlicense; créditos de terceiros em [THIRD_PARTY_NOTICES](src/main/resources/THIRD_PARTY_NOTICES.md).
