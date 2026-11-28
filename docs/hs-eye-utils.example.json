@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 14,
+  "schemaVersion": 15,
   "nightVision": {
     "enabled": false
   },
@@ -23,10 +23,10 @@
     "enabled": true,
     "activation": "HOLD",
     "active": false,
-    "factor": 6,
+    "factor": 37.65,
     "minFactor": 6,
     "maxFactor": 64,
-    "scrollStep": 0.3,
+    "scrollStep": 0.35,
     "cameraSpeed": 1.3,
     "cameraSmoothing": 0.25,
     "transitionSeconds": 0.16,
@@ -138,8 +138,8 @@
     "activeY": 0.96,
     "foodX": 0.5,
     "foodY": 0.78,
-    "background": false,
-    "indicatorSize": 16,
+    "background": true,
+    "indicatorSize": 10,
     "indicatorStyle": "ICONS",
     "colorMode": "PER_FEATURE",
     "indicatorColor": "#6300C2",
@@ -160,7 +160,6 @@
     "showTool": true,
     "showDistance": false,
     "showIcon": true,
-    "hideWithJade": true,
     "opacity": 50,
     "x": 0.5,
     "y": 0.04,
@@ -173,6 +172,10 @@
     "detailsOnShift": true,
     "showWorldFluids": false,
     "showContainers": true,
-    "containersOnShift": true
+    "containersOnShift": true,
+    "accentColor": "#6300C2",
+    "backgroundColor": "#100D16",
+    "titleColor": "#FFFFFF",
+    "widthFactor": 1
   }
 }
