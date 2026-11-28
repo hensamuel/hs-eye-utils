@@ -2,16 +2,16 @@
 
 [English](#english) | [Releases](https://github.com/hensamuel/hs-eye-utils/releases)
 
-Mod de utilidades visuais, câmera e HUD para Minecraft Java 26.3 com Fabric. Sodium é opcional. A versão atual é **0.12.2-dev**, experimental.
+Mod de utilidades visuais, câmera e HUD para Minecraft Java 26.3 com Fabric. Sodium é opcional. A versão atual é **0.13.0-dev**, experimental.
 
-Correções desta versão: [0.12.2-dev](docs/CHANGELOG-0.12.2-dev.md).
+Alterações desta versão: [0.13.0-dev](docs/CHANGELOG-0.13.0-dev.md).
 
 ## Funcionalidades
 
 - Visão noturna, zoom configurável e FOV.
 - Pet ESP para pets próprios, câmeras independentes e cinematográficas.
 - HUD, prévias de alimentação e Eye Inspect.
-- Menu próprio e integração opcional com Sodium.
+- Menu nativo único, rolável, com atalho na página do Sodium quando instalado.
 - Idiomas: português brasileiro, inglês e espanhol.
 
 ## Instalação e compilação
@@ -22,7 +22,7 @@ A versão ainda requer validação no jogo. A consulta de inventários em servid
 
 ## Compartilhar configurações
 
-No menu próprio (K → Visão ou Controles → Configurações JSON) ou na página correspondente do Sodium, copie/cole o texto JSON ou exporte o arquivo `config/hs-eye-utils-share.json`. Para importar, substitua esse arquivo, selecione **Ler arquivo** e depois **Aplicar texto**. Um backup é salvo em `config/hs-eye-utils-before-import.json`. O editor usa JSON compacto; o arquivo exportado é formatado para editores externos. As preferências de atalhos do Minecraft em `options.txt` não fazem parte do perfil. Câmeras ativas são desligadas ao importar. Para evitar estados antigos do Sodium após a troca, o menu próprio abre ao concluir uma importação.
+No menu próprio (K → Visão ou Controles → Configurações JSON) ou pelo atalho HS Eye Utils no Sodium, copie/cole o texto JSON ou exporte o arquivo `config/hs-eye-utils-share.json`. Para importar, substitua esse arquivo, selecione **Ler arquivo** e depois **Aplicar texto**. Um backup é salvo em `config/hs-eye-utils-before-import.json`. O editor usa JSON compacto; o arquivo exportado é formatado para editores externos. As preferências de atalhos do Minecraft em `options.txt` não fazem parte do perfil. Câmeras ativas são desligadas ao importar. Para evitar estados antigos do Sodium após a troca, o menu próprio abre ao concluir uma importação.
 
 ## English
 
@@ -42,7 +42,7 @@ Novidades e limitações: [CHANGELOG 0.10.0-dev](docs/CHANGELOG-0.10.0-dev.md).
 
 # Novidades 0.9.0-dev — compatibilidade modular
 
-- Zoomify, AppleSkin e Camera Utils assumem as funções sobrepostas automaticamente. Os outros módulos permanecem disponíveis nos dois menus.
+- Zoomify, AppleSkin, Camera Utils e Jade assumem as funções sobrepostas automaticamente. Os outros módulos permanecem disponíveis no menu nativo.
 - Câmera orbital refinada e sprites de saturação originais do AppleSkin, com créditos a squeek502.
 - Consulte [mudanças e matriz de testes](docs/CHANGELOG-0.9.0-dev.md) e [créditos](src/main/resources/THIRD_PARTY_NOTICES.md).
 
@@ -84,7 +84,7 @@ Novidades e limitações: [CHANGELOG 0.10.0-dev](docs/CHANGELOG-0.10.0-dev.md).
 
 # Novidades 0.6.0
 
-Eye Inspect: informações do alvo, menu nativo e Sodium, painel configurável. Veja [documentação](docs/EYE_INSPECT.md) e [importação de sprites HEU](docs/HUD_ASSETS.md).
+Eye Inspect: informações do alvo, painel configurável, desativado automaticamente com Jade. Veja [documentação](docs/EYE_INSPECT.md) e [importação de sprites HEU](docs/HUD_ASSETS.md).
 
 # HS Eye Utils v0.5.0 — óptica, zoom e cinema
 
