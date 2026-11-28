@@ -373,5 +373,8 @@
   "heu.timeline.fade": "Fade do trecho",
   "heu.timeline.out_hint": "Soltar: zoom → normal",
   "heu.timeline.in_hint": "Pressionar: normal → zoom",
-  "heu.timeline.hint": "Clique no ponto final de um trecho para editar."
+  "heu.timeline.hint": "Clique no ponto final de um trecho para editar.",
+  "heu.timeline.start": "Pressionar",
+  "heu.timeline.target": "Zoom alvo",
+  "heu.timeline.end": "Visão normal"
 }

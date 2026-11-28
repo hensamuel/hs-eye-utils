@@ -373,5 +373,8 @@
   "heu.timeline.fade": "Fade del tramo",
   "heu.timeline.out_hint": "Soltar: zoom → normal",
   "heu.timeline.in_hint": "Presionar: normal → zoom",
-  "heu.timeline.hint": "Pulsa el punto final de un tramo."
+  "heu.timeline.hint": "Pulsa el punto final de un tramo.",
+  "heu.timeline.start": "Presionar",
+  "heu.timeline.target": "Zoom objetivo",
+  "heu.timeline.end": "Vista normal"
 }

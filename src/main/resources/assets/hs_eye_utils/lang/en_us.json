@@ -373,5 +373,8 @@
   "heu.timeline.fade": "Segment fade",
   "heu.timeline.out_hint": "Release: zoom → normal",
   "heu.timeline.in_hint": "Press: normal → zoom",
-  "heu.timeline.hint": "Click a segment endpoint to edit."
+  "heu.timeline.hint": "Click a segment endpoint to edit.",
+  "heu.timeline.start": "Press",
+  "heu.timeline.target": "Target zoom",
+  "heu.timeline.end": "Normal view"
 }
