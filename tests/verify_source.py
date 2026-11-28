@@ -19,7 +19,7 @@ def test_json_valid():
         text = p.read_text(encoding='utf-8').replace('${version}', '0.10.0-dev')
         json.loads(text)
     sample = json.loads(source('docs/hs-eye-utils.example.json'))
-    assert sample['schemaVersion'] == 14
+    assert sample['schemaVersion'] == 15
 
 
 def test_server_optional_and_sodium_optional():
@@ -95,8 +95,7 @@ def test_v04_routes_and_hud():
     assert 'ModCompat.POLICY.food()' in food and 'loaded.test("appleskin")' in (JAVA/'compat/CompatibilityPolicy.java').read_text()
     assert 'extractFood' in (JAVA/'mixin/HungerHudMixin.java').read_text()
     sodium=(JAVA/'sodium/SodiumIntegration.java').read_text()
-    assert 'new HudColorsScreen(screen)' in sodium and 'new PetColorScreen(screen)' in sodium
-    assert 'new EyeSettingsScreen(screen)' not in sodium
+    assert 'new EyeSettingsScreen(screen)' in sodium and '.createOptionPage()' not in sodium
 
 def test_v06_inspector_and_assets():
     mod=json.loads((RES/'fabric.mod.json').read_text())
@@ -105,7 +104,7 @@ def test_v06_inspector_and_assets():
     assert 'mc.hitResult' in inspector and 'isModLoaded("jade")' in inspector and 'HitResult.Type.MISS' in inspector
     assert 'TargetInspector.register()' in (JAVA/'HsEyeUtilsClient.java').read_text()
     assert 'case INSPECT ->' in (JAVA/'ui/EyeSettingsScreen.java').read_text()
-    assert 'inspector.enabled' in (JAVA/'sodium/SodiumIntegration.java').read_text()
+    assert 'if(!c.enabled||JADE_PRESENT' in inspector
     assert 'c.tintIcons ? argb : 0xFFFFFFFF' in (JAVA/'hud/EyeHud.java').read_text()
     assert 'e.button()==0' in (JAVA/'ui/HudLayoutScreen.java').read_text()
 
@@ -139,7 +138,7 @@ def test_v07_inspect_pipeline():
     assert 'showWorldFluids' in inspect and 'keyShift.isDown()' in inspect
     assert 'line.fraction()' in inspect and 'itemLine(reading)' in inspect
     assert "file('libs/sodium-fabric-0.9.3+mc26.3.jar')" in source('build.gradle')
-    assert 'InspectorDetailsScreen' in (JAVA/'sodium/SodiumIntegration.java').read_text()
+    assert 'InspectorDetailsScreen' in (JAVA/'ui/EyeSettingsScreen.java').read_text()
 
 def test_v071_language_camera_and_zoom():
     langs=RES/'assets/hs_eye_utils/lang'
@@ -177,9 +176,9 @@ def test_v082_dual_menu_and_icons():
     assert 'new EyeSettingsScreen' in native and 'SodiumScreenBridge' not in native and 'hasSodium()' not in native
     assert 'if (!hasSodium()) return false' in router and 'catch (LinkageError | RuntimeException failure)' in router
     menu=(JAVA/'ui/EyeSettingsScreen.java').read_text()
-    assert 'page==Page.VISION && SettingsRouter.hasSodium()' in menu and 'SettingsRouter.openSodium(minecraft)' in menu
+    assert 'mouseScrolled' in menu and 'advancedZoom' not in menu
     assert 'SettingsRouter.open(mc)' in (JAVA/'HsEyeUtilsClient.java').read_text()
-    assert 'ConfigManager.get()' in menu and 'ConfigManager.get()' in (JAVA/'sodium/SodiumIntegration.java').read_text()
+    assert 'ConfigManager.get()' in menu and 'new EyeSettingsScreen(screen)' in (JAVA/'sodium/SodiumIntegration.java').read_text()
     assert 'ConfigManager.save()' in menu
     sprites=RES/'assets/hs_eye_utils/textures/gui/sprites/hud/indicators'
     for name in ('HEU_Pet_ESP_Icon','HEU_Super_FOV_Icon','HEU_Fixed_Camera_Icon','HEU_Unlocked_Camera_Icon','HEU_Cinematic_Camera_Icon'):
@@ -212,7 +211,7 @@ def test_v090_compatibility_and_saturation_art():
     atlas=(RES/'assets/hs_eye_utils/textures/gui/appleskin_icons.png').read_bytes()
     assert hashlib.sha1(f'blob {len(atlas)}\0'.encode()+atlas).hexdigest()=='5844b03496b848669afddfb30a7d1b3c86c829e3'
     assert 'squeek502' in (RES/'THIRD_PARTY_NOTICES.md').read_text()
-    for p in ['ui/EyeSettingsScreen.java','sodium/SodiumIntegration.java']:
+    for p in ['ui/EyeSettingsScreen.java']:
         screen=(JAVA/p).read_text()
         for capability in ['zoom','food','fixed']:
             assert f'ModCompat.POLICY.{capability}()' in screen
@@ -225,9 +224,9 @@ def test_v090_compatibility_and_saturation_art():
 
 def test_v0100_features():
     cfg=(JAVA/'config/EyeConfig.java').read_text()
-    assert 'speedCurve' in cfg and 'showFoodTooltip = true' in cfg and 'indicatorSize = 16' in cfg
+    assert 'speedCurve' in cfg and 'showFoodTooltip = true' in cfg and 'indicatorSize = 10' in cfg
     assert 'mob_effect/night_vision' in (JAVA/'hud/EyeHud.java').read_text()
-    assert 'setDefaultValue(EyeConfig.IndicatorStyle.ICONS)' in (JAVA/'sodium/SodiumIntegration.java').read_text()
+    assert 'new EyeSettingsScreen(screen)' in (JAVA/'sodium/SodiumIntegration.java').read_text()
     assert 'SpeedCurve.progress' in (JAVA/'features/Optics.java').read_text()
     assert 'c.zoomInTimeline' in (JAVA/'features/ZoomFeature.java').read_text()
     assert 'ModCompat.POLICY.food()' in (JAVA/'hud/FoodTooltip.java').read_text()
@@ -235,7 +234,7 @@ def test_v0100_features():
     assert 'getLootTable()==null' in (JAVA/'inspect/ContainerInspection.java').read_text()
     assert 'ContainerReading.decode' in (JAVA/'inspect/InspectClient.java').read_text()
     assert 'renderInventory' in (JAVA/'hud/TargetInspector.java').read_text()
-    assert 'CameraProfilesScreen' in (JAVA/'sodium/SodiumIntegration.java').read_text()
+    assert 'CameraProfilesScreen' in (JAVA/'ui/EyeSettingsScreen.java').read_text()
     assert json.loads((RES/'fabric.mod.json').read_text())['license']=='Unlicense'
 
 if __name__=='__main__':
