@@ -313,7 +313,7 @@
   "heu.menu.sodium_unavailable": "Sodium no disponible",
   "heu.compat.delegated": "Gestionado por %s",
   "heu.compat.option": "%s (%s)",
-  "heu.curve.speedhint": "Arrastra • clic: añadir • derecho: quitar",
+  "heu.curve.speedhint": "Selecciona, arrastra o usa los controles",
   "heu.curve.speed": "Velocidad",
   "heu.food.tooltip": "Vista previa de alimentos",
   "heu.container.preview": "Contenido de contenedores",
@@ -326,5 +326,7 @@
   "key.hs_eye_utils.camera_distance_modifier": "Ajustar distancia de cámara",
   "key.hs_eye_utils.camera_recall": "Recuperar cámara fija",
   "heu.camera.profiles": "Preajustes personalizados",
-  "heu.camera.thirdperson": "Distancia en tercera persona"
+  "heu.camera.thirdperson": "Distancia en tercera persona",
+  "heu.curve.add": "Añadir punto",
+  "heu.curve.remove": "Eliminar punto"
 }

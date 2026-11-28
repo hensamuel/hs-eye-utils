@@ -82,6 +82,15 @@ public final class FreeCameraFeature {
         move.accept(anchor);
         rotate.accept(yaw, pitch);
     }
+    /** Movement follows the frozen view while player rotation remains independent. */
+    public static net.minecraft.world.phys.Vec2 movement(Minecraft mc,net.minecraft.world.phys.Vec2 input){
+        if(!active(mc)||mc.gui.screen()!=null||mc.player.isPassenger()||mc.player.isFallFlying()||mc.player.isScoping())return input;
+        double length=Math.hypot(input.x,input.y);
+        if(length<1e-6)return input;
+        double heading=Optics.movementYaw(yaw,input.x,input.y);
+        double[] relative=Optics.relativeInput(mc.player.getYRot(),heading,Math.min(1,length));
+        return new net.minecraft.world.phys.Vec2((float)relative[0],(float)relative[1]);
+    }
     public static boolean skipBob(Minecraft mc) {
         return active(mc) && ConfigManager.get().freeCamera.removeBobbing;
     }

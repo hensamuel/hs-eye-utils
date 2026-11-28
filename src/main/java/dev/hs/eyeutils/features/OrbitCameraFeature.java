@@ -122,10 +122,17 @@ public final class OrbitCameraFeature {
     }
     /** Align the player to the camera only while vanilla attack/use input is held. */
     public static boolean aimForInteraction(Minecraft mc){
-        if(!active(mc)||moving||mc.gui.screen()!=null||!(mc.options.keyAttack.isDown()||mc.options.keyUse.isDown()))return false;
+        if(!active(mc)||moving||movementKeysDown(mc)||mc.gui.screen()!=null||!interactionHeld(mc))return false;
         mc.player.setYRot((float)(mc.player.getYRot()+Optics.angleDelta(mc.player.getYRot(),yaw)));
         mc.player.setXRot(pitch);
         return true;
+    }
+    private static boolean interactionHeld(Minecraft mc){
+        return mc.options.keyAttack.isDown() || mc.options.keyUse.isDown();
+    }
+    private static boolean movementKeysDown(Minecraft mc){
+        return mc.options.keyUp.isDown() || mc.options.keyDown.isDown()
+            || mc.options.keyLeft.isDown() || mc.options.keyRight.isDown();
     }
     /** Called immediately after keyboard input is sampled, before vanilla movement. */
     public static net.minecraft.world.phys.Vec2 movement(Minecraft mc,net.minecraft.world.phys.Vec2 input){
@@ -136,9 +143,12 @@ public final class OrbitCameraFeature {
         if(!moving || !ConfigManager.get().orbitCamera.lockMovementHeading || Math.abs(input.x-lastLeft)>1e-4 || Math.abs(input.y-lastForward)>1e-4)
             moveHeading=Optics.movementYaw(yaw,input.x,input.y);
         lastLeft=input.x;lastForward=input.y;moving=true;
-        float desired=(float)(mc.player.getYRot()+Optics.angleDelta(mc.player.getYRot(),moveHeading));
-        mc.player.setYRot(desired);
-        if(mc.player.isSwimming())mc.player.setXRot(pitch);
-        return new net.minecraft.world.phys.Vec2(0,(float)Math.min(1,length));
+        // During interaction, aim at the camera without changing the chosen world-space path.
+        // Otherwise face the travel direction. Derive movement from the actual resulting yaw.
+        double targetYaw=interactionHeld(mc)?yaw:moveHeading;
+        mc.player.setYRot((float)(mc.player.getYRot()+Optics.angleDelta(mc.player.getYRot(),targetYaw)));
+        if(interactionHeld(mc)||mc.player.isSwimming())mc.player.setXRot(pitch);
+        double[] relative=Optics.relativeInput(mc.player.getYRot(),moveHeading,Math.min(1,length));
+        return new net.minecraft.world.phys.Vec2((float)relative[0],(float)relative[1]);
     }
 }

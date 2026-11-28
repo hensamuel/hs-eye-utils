@@ -11,6 +11,16 @@ public class SpeedCurveTest {
         var accelerating=List.of(new SpeedCurve.Point(0,0),new SpeedCurve.Point(1,1));near(SpeedCurve.progress(accelerating,.5),.25);
         var malformed=SpeedCurve.normalize(List.of(new SpeedCurve.Point(.5,Double.NaN),new SpeedCurve.Point(.7,3),new SpeedCurve.Point(.7,-1)));check(malformed.size()==3);near(malformed.get(1).speed(),0);
         var t=new Optics.Transition();t.retarget(4,.2,1,p);double m=t.sample(1.08);t.retarget(1,.3,1.08,p);near(t.sample(1.08),m);near(t.sample(1.38),1);
+        var decelerating=List.of(new SpeedCurve.Point(0,1),new SpeedCurve.Point(1,0));
+        near(SpeedCurve.progress(decelerating,.5),.75);
+        for(double camera:new double[]{0,90,180,-135})for(double player:new double[]{0,90,-90,170})
+            for(int left=-1;left<=1;left++)for(int forward=-1;forward<=1;forward++){
+                if(left==0&&forward==0)continue;
+                double heading=Optics.movementYaw(camera,left,forward);
+                double[] input=Optics.relativeInput(player,heading,1);
+                near(Math.hypot(input[0],input[1]),1);
+                near(Optics.angleDelta(heading,Optics.movementYaw(player,input[0],input[1])),0);
+            }
         System.out.println("PASS speed curve: endpoints, integration, monotonicity, invalid data and interrupted zoom");
     }
 }
