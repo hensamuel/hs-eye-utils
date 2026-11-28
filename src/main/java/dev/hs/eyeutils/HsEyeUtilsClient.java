@@ -42,7 +42,7 @@ public final class HsEyeUtilsClient implements ClientModInitializer {
         petVision = key("pet_vision", InputConstants.KEY_P, category);
         ZOOM = ModCompat.POLICY.zoom() ? key("zoom", InputConstants.KEY_Z, category) : null;
         freeCamera = ModCompat.POLICY.fixed() ? key("free_camera", InputConstants.KEY_C, category) : null;
-        CAMERA_DISTANCE=ModCompat.POLICY.fixed()?key("camera_distance_modifier",342 /* GLFW_KEY_LEFT_ALT */,category):null;
+        CAMERA_DISTANCE=ModCompat.POLICY.fixed()?key("camera_distance_modifier",InputConstants.getKey("key.keyboard.left.alt").getValue(),category):null;
         recallCamera=ModCompat.POLICY.fixed()?key("camera_recall",-1,category):null;
         orbitCamera = key("orbit_camera", InputConstants.KEY_B, category);
         cinematic = key("cinematic_camera", InputConstants.KEY_G, category);
