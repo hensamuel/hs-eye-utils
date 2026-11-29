@@ -1,31 +1,28 @@
 # Multi-loader development — 1.1.0-dev
 
-Status: **experimental / not a NeoForge release**. Fabric remains the supported distribution. Minecraft 26.3 and Java 25 remain the target.
+Experimental client ports for Minecraft 26.3 / Java 25. Fabric is the reference; no stable release until independent gameplay tests pass.
 
-## First migration
-- PlatformAccess provides configuration directory, mod presence and mod display name.
-- PlatformServices selects one implementation packaged by the loader. Fabric registers its provider through META-INF/services.
-- ConfigManager, ModCompat, EyeSettingsScreen, SettingsRouter, InspectClient and TargetInspector no longer directly depend on Fabric Loader.
-- The NeoForge compile-only adapter lives under neoforge/. It uses NeoForge 26.3.0.118 and ModDevGradle 2.0.148, matching the official 26.3 MDK at the time of this change.
-- No NeoForge mod metadata or installable JAR is provided yet. The adapter probe does not establish gameplay compatibility.
+| Target | Build | Status |
+| --- | --- | --- |
+| Fabric | ./gradlew build | Existing full implementation |
+| NeoForge 26.3.0.118 | ./gradlew -p neoforge build | Experimental client |
+| Forge 26.3-66.1.8 | ./gradlew -p forge build | Experimental client |
 
-## Validation
-Run from the repository root with Java 25:
-```sh
-python3 tests/verify_source.py
-./gradlew clean build
-./gradlew -p neoforge compileJava
-```
-GitHub Actions builds Fabric and separately compiles the NeoForge probe on the development branch.
+## Architecture
+Shared client initialization, key mappings, tick processing, feature logic, configuration, HUD drawing, mixins and resources are compiled from src/main. Each loader binds its own key, tick and HUD events. PlatformAccess isolates configuration and mod detection. Fabric-only networking, fluid/energy lookups and Sodium bridge are excluded from the two new JARs. No duplicated feature logic.
 
-## Remaining work
-1. Extract client initialization, key registration and end-of-tick dispatch from HsEyeUtilsClient; bind equivalent NeoForge events.
-2. Extract HUD render callbacks from EyeHud and TargetInspector; bind the matching NeoForge GUI layers.
-3. Separate Eye Inspect client/server networking registration and transport from shared packet codecs and authorization; preserve bounds, optional server support and no arbitrary NBT.
-4. Configure NeoForge metadata, side-safe entrypoints, mixins, access transformations if needed, shared resources and independent loader JARs.
-5. Validate vanilla clients/servers and optional Sodium/Jade/AppleSkin/Zoomify integrations independently per loader; never assume the Fabric Sodium API is identical.
-6. Add real client and dedicated-server smoke tests, then require both distributable builds for stable release.
+## Important limitations
+- Forge and NeoForge ports currently have no Eye Inspect server transport or fluid/energy capability providers. Local readings still work; missing remote readings are omitted, not fabricated.
+- The native settings menu remains available. Sodium settings bridge is Fabric-only until independently implemented.
+- The builds are experimental and client-oriented, not a claim of dedicated-server compatibility. Mixin runtime targets and input timing must be tested on each loader.
+- Do not install the three JARs together. Install only the matching artifact in a separate 26.3 instance.
+- GitHub Actions builds Fabric and runs separate Forge/NeoForge build jobs on development. No automatic release from branch pushes.
 
-Keep the existing Fabric behavior and shared config schema intact. No duplicate feature implementations. Main remains stable; development changes belong on dev. No release tag until both loader targets pass manual testing.
+## Testing order
+1. Confirm all three builds and artifact metadata.
+2. Start separate clean clients; verify logs, settings K, each keybind and HUD, camera/zoom, food overlays, local Eye Inspect, resource names and config persistence.
+3. Join a vanilla server; verify graceful degradation. Test optional mods separately.
+4. Port optional read-only networking and fluid/energy capabilities on each loader, retaining original authorization, rate limits and bounds.
+5. Test dedicated servers and supported integrations, then update release workflow for all three verified artifacts.
 
-Reference: https://github.com/NeoForgeMDKs/MDK-26.3-ModDevGradle
+References: https://github.com/NeoForgeMDKs/MDK-26.3-ModDevGradle and https://github.com/MinecraftForge/MDKExamples/tree/master/traditional-mdk/fg7

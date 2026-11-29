@@ -3,7 +3,6 @@ package dev.hs.eyeutils.inspect;
 import dev.hs.eyeutils.platform.PlatformServices;
 
 import dev.hs.eyeutils.config.ConfigManager;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -25,20 +24,22 @@ public final class InspectClient {
     private static long entityResponse;
     private static int entityFirst,entityAccepted;
     private InspectClient(){}
-    public static void register(){
-        ClientPlayNetworking.registerGlobalReceiver(InspectProtocol.EntityResponse.TYPE,(response,context)->{
-            var mc=context.client();
-            if(mc.level!=world||entityTarget==null||entityTarget.getId()!=response.entityId()||!(mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit)||hit.getEntity()!=entityTarget||response.serial()<entityFirst||response.serial()<=entityAccepted||response.serial()>serial)return;
-            entityAccepted=response.serial();entityInventory=ContainerReading.decode(response.slots());entityResponse=System.nanoTime();
-        });
-        ClientPlayNetworking.registerGlobalReceiver(InspectProtocol.Response.TYPE,(response,context)->{
-            Minecraft mc=context.client();
-            if(mc.level!=world || target==null || !target.equals(response.pos()) || response.serial()<firstSerial || response.serial()<=acceptedSerial || response.serial()>serial)return;
-            acceptedSerial=response.serial();
-            lines=MachineReading.decode(response.details());
-            inventory=ContainerReading.decode(response.slots());
-            lastResponse=System.nanoTime();
-        });
+    public interface Transport {
+        boolean canSend(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<?> type);
+        void send(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload);
+    }
+    private static Transport transport;
+    public static void installTransport(Transport value) { transport = java.util.Objects.requireNonNull(value); }
+    private static boolean canSend(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<?> type) {
+        return transport != null && transport.canSend(type);
+    }
+    public static void receive(Minecraft mc, InspectProtocol.EntityResponse response) {
+        if(mc.level!=world||entityTarget==null||entityTarget.getId()!=response.entityId()||!(mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit)||hit.getEntity()!=entityTarget||response.serial()<entityFirst||response.serial()<=entityAccepted||response.serial()>serial)return;
+        entityAccepted=response.serial();entityInventory=ContainerReading.decode(response.slots());entityResponse=System.nanoTime();
+    }
+    public static void receive(Minecraft mc, InspectProtocol.Response response) {
+        if(mc.level!=world || target==null || !target.equals(response.pos()) || response.serial()<firstSerial || response.serial()<=acceptedSerial || response.serial()>serial)return;
+        acceptedSerial=response.serial();lines=MachineReading.decode(response.details());inventory=ContainerReading.decode(response.slots());lastResponse=System.nanoTime();
     }
     public static void tick(Minecraft mc){
         var config=ConfigManager.get();
@@ -46,16 +47,16 @@ public final class InspectClient {
             &&config.inspector.enabled&&(config.inspector.blocks||config.inspector.entities)&&(config.inspector.showMachineData||config.inspector.showContainers)
             &&(!dev.hs.eyeutils.compat.ModCompat.POLICY.fixed()||!config.freeCamera.enabled)&&!config.orbitCamera.enabled&&!config.cinematic.enabled
             &&!PlatformServices.get().isModLoaded("jade");
-        if(valid&&config.inspector.entities&&config.inspector.showContainers&&(!config.inspector.containersOnShift||mc.options.keyShift.isDown())&&mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult eh&&ClientPlayNetworking.canSend(InspectProtocol.EntityRequest.TYPE)){
+        if(valid&&config.inspector.entities&&config.inspector.showContainers&&(!config.inspector.containersOnShift||mc.options.keyShift.isDown())&&mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult eh&&canSend(InspectProtocol.EntityRequest.TYPE)){
             var e=eh.getEntity();
             if(!(e instanceof net.minecraft.world.entity.vehicle.ContainerEntity||e instanceof net.minecraft.world.entity.animal.equine.AbstractChestedHorse)){clear();return;}
             if(world!=mc.level||entityTarget!=e){clear();world=mc.level;entityTarget=e;entityFirst=serial+1;entityAccepted=serial;}
             long now=System.nanoTime();
-            if(now-lastRequest>=300_000_000L){lastRequest=now;ClientPlayNetworking.send(new InspectProtocol.EntityRequest(e.getId(),++serial));}
+            if(now-lastRequest>=300_000_000L){lastRequest=now;transport.send(new InspectProtocol.EntityRequest(e.getId(),++serial));}
             return;
         }
         if(entityTarget!=null)clear();
-        if(!valid || !config.inspector.blocks || !(mc.hitResult instanceof BlockHitResult hit) || hit.getType()!=HitResult.Type.BLOCK || !ClientPlayNetworking.canSend(InspectProtocol.Request.TYPE)){
+        if(!valid || !config.inspector.blocks || !(mc.hitResult instanceof BlockHitResult hit) || hit.getType()!=HitResult.Type.BLOCK || !canSend(InspectProtocol.Request.TYPE)){
             clear();return;
         }
         var state=mc.level.getBlockState(hit.getBlockPos());
@@ -65,7 +66,7 @@ public final class InspectClient {
         long now=System.nanoTime();
         if(now-lastRequest>=300_000_000L){
             lastRequest=now;serial++;
-            ClientPlayNetworking.send(new InspectProtocol.Request(target,serial,config.inspector.showContainers&&(!config.inspector.containersOnShift||mc.options.keyShift.isDown())));
+            transport.send(new InspectProtocol.Request(target,serial,config.inspector.showContainers&&(!config.inspector.containersOnShift||mc.options.keyShift.isDown())));
         }
     }
     public static List<MachineReading> details(Minecraft mc,BlockPos pos){

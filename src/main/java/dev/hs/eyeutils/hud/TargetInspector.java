@@ -11,8 +11,6 @@ import dev.hs.eyeutils.inspect.MachineReading;
 import dev.hs.eyeutils.inspect.LocalInspectProviders;
 import dev.hs.eyeutils.inspect.ResourceInspection;
 import dev.hs.eyeutils.mixin.MiningProgressAccessor;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -46,11 +44,6 @@ public final class TargetInspector {
         int height(){return !icon.isEmpty()?18:fraction>=0?15:11;}
     }
     public record Panel(String title,ItemStack icon,List<Line> lines,String mod,float hp,float maxHp,float absorption,int armor,float mining) {}
-    public static void register(){
-        HudElementRegistry.attachElementAfter(VanillaHudElements.TITLE_AND_SUBTITLE,
-            Identifier.fromNamespaceAndPath("hs_eye_utils","target_inspector"),(g,delta)->draw(g));
-
-    }
     private static List<MachineReading> itemDetails(ItemStack stack){
         if(queryingItem)return List.of();
         var mc=Minecraft.getInstance(); long now=System.nanoTime();
@@ -62,7 +55,7 @@ public final class TargetInspector {
         }
         return lastItemLines;
     }
-    private static void draw(GuiGraphicsExtractor g){
+    public static void draw(GuiGraphicsExtractor g){
         var mc=Minecraft.getInstance();var cfg=ConfigManager.get();var c=cfg.inspector;
         if(!c.enabled||JADE_PRESENT||mc.player==null||mc.level==null||mc.gui.hud.isHidden()||mc.gui.screen()!=null)return;
         if((dev.hs.eyeutils.compat.ModCompat.POLICY.fixed()&&cfg.freeCamera.enabled)||cfg.orbitCamera.enabled||cfg.cinematic.enabled)return;

@@ -2,14 +2,10 @@ plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.148'
 }
-// Compile-only port probe: deliberately not a distributable mod.
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
-neoForge { version = '26.3.0.118' }
-sourceSets.main.java {
-    srcDir '../src/main/java'
-    include 'dev/hs/eyeutils/platform/PlatformAccess.java'
-    include 'dev/hs/eyeutils/platform/PlatformServices.java'
-    include 'dev/hs/eyeutils/platform/neoforge/NeoForgePlatform.java'
+apply from: '../gradle/multiloader-client.gradle'
+base.archivesName = 'hs-eye-utils-neoforge'
+neoForge {
+    version = '26.3.0.118'
+    mods { hs_eye_utils { sourceSet sourceSets.main } }
+    runs { client { client() } }
 }
-tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
-tasks.named('jar') { enabled = false }

@@ -1,0 +1,23 @@
+def shared = file('../src/main')
+def props = new Properties()
+file('../gradle.properties').withInputStream { props.load(it) }
+version = props.getProperty('version')
+group = 'dev.hs'
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+sourceSets.main.java {
+    srcDir new File(shared, 'java')
+    exclude 'dev/hs/eyeutils/platform/fabric/**', 'dev/hs/eyeutils/sodium/**'
+    exclude 'dev/hs/eyeutils/inspect/InspectServer.java', 'dev/hs/eyeutils/inspect/FabricResourceInspection.java'
+}
+sourceSets.main.resources {
+    srcDir new File(shared, 'resources')
+    exclude 'fabric.mod.json', 'META-INF/services/dev.hs.eyeutils.platform.PlatformAccess'
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 25 }
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/*.mods.toml') { expand version: project.version }
+    filesMatching('META-INF/mods.toml') { expand version: project.version }
+    def names = ['HEU_Super_FOV_Icon.png':'fov.png','HEU_Pet_ESP_Icon.png':'pet_vision.png','HEU_Unlocked_Camera_Icon.png':'unlocked_camera.png','HEU_Cinematic_Camera_Icon.png':'cinematic_camera.png','HEU_Fixed_Camera_Icon.png':'fixed_camera.png']
+    filesMatching('assets/hs_eye_utils/textures/gui/sprites/hud/indicators/*.png') { if (names.containsKey(name)) name = names[name] }
+}

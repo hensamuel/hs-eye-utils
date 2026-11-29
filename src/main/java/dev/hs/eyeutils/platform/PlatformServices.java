@@ -5,6 +5,11 @@ import java.util.ServiceLoader;
 /** Resolve the single platform provider packaged by the active loader. */
 public final class PlatformServices {
     private PlatformServices() {}
+    private static volatile PlatformAccess installed;
+    public static synchronized void install(PlatformAccess platform) {
+        if (installed != null) throw new IllegalStateException("Platform already installed");
+        installed = java.util.Objects.requireNonNull(platform);
+    }
     private static final class Holder {
         private static final PlatformAccess INSTANCE = load();
         private static PlatformAccess load() {
@@ -15,5 +20,5 @@ public final class PlatformServices {
             return provider;
         }
     }
-    public static PlatformAccess get() { return Holder.INSTANCE; }
+    public static PlatformAccess get() { return installed != null ? installed : Holder.INSTANCE; }
 }

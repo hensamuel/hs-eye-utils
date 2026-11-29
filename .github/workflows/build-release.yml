@@ -1,7 +1,7 @@
 name: Build and release
 on:
   push:
-    branches: [main, dev, 'dev/v0.13.1-camera-fix']
+    branches: [main, development]
     tags: ['v*']
   workflow_dispatch:
 permissions:

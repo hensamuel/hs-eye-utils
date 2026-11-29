@@ -1,0 +1,22 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="Unlicense"
+[[mods]]
+modId="hs_eye_utils"
+version="${version}"
+displayName="HS Eye Utils (experimental NeoForge)"
+description="Experimental client-side port; advanced Eye Inspect networking not yet available."
+[[dependencies.hs_eye_utils]]
+modId="neoforge"
+type="required"
+versionRange="[26.3.0.118,)"
+ordering="NONE"
+side="CLIENT"
+[[dependencies.hs_eye_utils]]
+modId="minecraft"
+type="required"
+versionRange="[26.3]"
+ordering="NONE"
+side="CLIENT"
+[[mixins]]
+config="hs_eye_utils.mixins.json"

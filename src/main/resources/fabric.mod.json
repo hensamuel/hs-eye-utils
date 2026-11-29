@@ -12,7 +12,7 @@
   "environment": "*",
   "entrypoints": {
     "client": [
-      "dev.hs.eyeutils.HsEyeUtilsClient"
+      "dev.hs.eyeutils.platform.fabric.FabricClient"
     ],
     "sodium:config_api_user": [
       "dev.hs.eyeutils.sodium.SodiumIntegration"

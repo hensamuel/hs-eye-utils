@@ -1,0 +1,21 @@
+modLoader="javafml"
+loaderVersion="[66,)"
+license="Unlicense"
+[[mods]]
+modId="hs_eye_utils"
+version="${version}"
+displayName="HS Eye Utils (experimental Forge)"
+displayTest="IGNORE_ALL_VERSION"
+description="Experimental client-side port; advanced Eye Inspect networking not yet available."
+[[dependencies.hs_eye_utils]]
+modId="forge"
+mandatory=true
+versionRange="[66.1.8,)"
+ordering="NONE"
+side="CLIENT"
+[[dependencies.hs_eye_utils]]
+modId="minecraft"
+mandatory=true
+versionRange="[26.3]"
+ordering="NONE"
+side="CLIENT"

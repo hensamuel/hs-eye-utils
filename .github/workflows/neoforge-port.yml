@@ -1,19 +1,45 @@
-name: NeoForge port probe
+name: Experimental loader builds
 on:
   push:
-    branches: [dev, 'dev/v0.13.1-camera-fix']
+    branches: [development]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  compile-adapter:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        loader: [neoforge, forge]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '25'
-      - name: Compile NeoForge platform adapter (not a release)
-        run: bash gradlew -p neoforge compileJava --no-daemon
+      - name: Build experimental client
+        run: bash gradlew -p ${{ matrix.loader }} clean build --no-daemon
+      - name: Verify loader JAR
+        env:
+          LOADER: ${{ matrix.loader }}
+        run: |
+          version=$(sed -n 's/^version=//p' gradle.properties)
+          python3 - "$LOADER" "$version" <<'PY'
+          import sys,zipfile
+          loader,version=sys.argv[1:]
+          with zipfile.ZipFile(f'{loader}/build/libs/hs-eye-utils-{loader}-{version}.jar') as z:
+              names=set(z.namelist())
+              meta='META-INF/neoforge.mods.toml' if loader=='neoforge' else 'META-INF/mods.toml'
+              assert meta in names and version in z.read(meta).decode()
+              assert 'hs_eye_utils.mixins.json' in names
+              assert 'dev/hs/eyeutils/HsEyeUtilsClient.class' in names
+              assert 'fabric.mod.json' not in names
+              assert not any(n.startswith('dev/hs/eyeutils/platform/fabric/') for n in names)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hs-eye-utils-${{ matrix.loader }}-experimental
+          path: ${{ matrix.loader }}/build/libs/hs-eye-utils-${{ matrix.loader }}-*.jar
+          if-no-files-found: error
