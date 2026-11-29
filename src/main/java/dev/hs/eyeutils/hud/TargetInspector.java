@@ -1,5 +1,7 @@
 package dev.hs.eyeutils.hud;
 
+import dev.hs.eyeutils.platform.PlatformServices;
+
 import static dev.hs.eyeutils.i18n.Lang.tr;
 import dev.hs.eyeutils.config.ConfigManager;
 import dev.hs.eyeutils.config.EyeConfig;
@@ -11,7 +13,6 @@ import dev.hs.eyeutils.inspect.ResourceInspection;
 import dev.hs.eyeutils.mixin.MiningProgressAccessor;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -32,7 +33,7 @@ import java.util.Locale;
 /** Read-only target HUD. Server-only machine details are consumed through InspectClient. */
 public final class TargetInspector {
     private TargetInspector() {}
-    private static final boolean JADE_PRESENT=FabricLoader.getInstance().isModLoaded("jade");
+    private static final boolean JADE_PRESENT=PlatformServices.get().isModLoaded("jade");
     private static ItemStack lastItem=ItemStack.EMPTY;
     private static Object itemWorld;
     private static long lastItemTime;
@@ -161,7 +162,7 @@ public final class TargetInspector {
             default -> r.label();
         };
     }
-    private static String modName(Identifier id){String ns=id.getNamespace();return ns.equals("minecraft")?"Minecraft":FabricLoader.getInstance().getModContainer(ns).map(m->m.getMetadata().getName()).orElse(ns);}
+    private static String modName(Identifier id){String ns=id.getNamespace();return ns.equals("minecraft")?"Minecraft":PlatformServices.get().modName(ns);}
     private static Panel trim(Panel p,int height){
         var rows=new ArrayList<>(p.lines()); boolean removed=false;
         while(!rows.isEmpty()&&(rows.size()>10||panelHeight(new Panel(p.title(),p.icon(),rows,p.mod(),p.hp(),p.maxHp(),p.absorption(),p.armor(),p.mining()))>height-8)) {rows.removeLast();removed=true;}

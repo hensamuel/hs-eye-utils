@@ -1,6 +1,7 @@
 package dev.hs.eyeutils.ui;
 
-import net.fabricmc.loader.api.FabricLoader;
+import dev.hs.eyeutils.platform.PlatformServices;
+
 import net.minecraft.client.Minecraft;
 
 /** The native menu is always available. Sodium is an independent, optional route. */
@@ -8,7 +9,7 @@ public final class SettingsRouter {
     private SettingsRouter() {}
 
     public static boolean hasSodium() {
-        return FabricLoader.getInstance().isModLoaded("sodium");
+        return PlatformServices.get().isModLoaded("sodium");
     }
 
     public static void open(Minecraft mc) {
