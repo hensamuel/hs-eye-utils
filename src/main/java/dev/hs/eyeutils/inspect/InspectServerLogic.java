@@ -38,7 +38,7 @@ public final class InspectServerLogic {
         lastRequest.put(player,now);
         if(!canReply)return;
         var level=player.level(); var pos=request.pos();
-        if(player.isSpectator() || !level.hasChunkAt(pos))return;
+        if(player.isSpectator() || !level.hasChunkAt(pos) || !level.mayInteract(player,pos))return;
         double reach=Math.min(8,Math.max(0,player.blockInteractionRange()));
         var eye=player.getEyePosition();
         var target=level.clip(new ClipContext(eye,eye.add(player.getViewVector(1).scale(reach)),ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,player));
@@ -64,6 +64,15 @@ public final class InspectServerLogic {
         String details=MachineReading.encode(lines);
         boolean containers=Boolean.parseBoolean(System.getProperty("hs_eye_utils.inspect.containers",Boolean.toString(!dedicated)));
         var preview=containers&&request.containers()?ContainerInspection.read(player,pos):ContainerReading.NONE;
+        // Capabilities describe automation, not player permissions. Dedicated servers
+        // must explicitly enable previews of third-party storage.
+        boolean modStorage=Boolean.parseBoolean(System.getProperty("hs_eye_utils.inspect.modContainers",Boolean.toString(!dedicated)));
+        var be=level.getBlockEntity(pos);
+        if(containers&&modStorage&&request.containers()&&preview.size()==0
+            &&!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).getNamespace().equals("minecraft")
+            &&!(be instanceof net.minecraft.world.level.block.entity.BaseContainerBlockEntity)
+            &&!(be instanceof net.minecraft.world.RandomizableContainer))
+            preview=ResourceInspection.inventory(level,pos,target.getDirection());
         reply.accept(new InspectProtocol.Response(pos,request.serial(),details,preview.encode()));
     }
 }

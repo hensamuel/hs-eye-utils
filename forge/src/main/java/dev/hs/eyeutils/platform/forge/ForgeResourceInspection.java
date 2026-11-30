@@ -27,6 +27,15 @@ final class ForgeResourceInspection implements ResourceInspection.Provider {
         catch (RuntimeException | LinkageError ignored) {}
         return List.copyOf(out);
     }
+    public dev.hs.eyeutils.inspect.ContainerReading inventory(Level level, BlockPos pos, Direction face) {
+        var be=level.getBlockEntity(pos);
+        if(be==null)return dev.hs.eyeutils.inspect.ContainerReading.NONE;
+        var handler=lookup(be,ForgeCapabilities.ITEM_HANDLER,face);
+        if(handler==null)return dev.hs.eyeutils.inspect.ContainerReading.NONE;
+        var snapshot=new dev.hs.eyeutils.inspect.StorageSnapshot(handler.getSlots());
+        for(int i=0;i<snapshot.size();i++){var stack=handler.getStackInSlot(i);if(!stack.isEmpty())snapshot.add(i,stack.getItem(),stack.getCount());}
+        return snapshot.finish();
+    }
     public List<MachineReading> item(ItemStack stack) {
         if (stack.isEmpty()) return List.of();
         var out = new ArrayList<MachineReading>();

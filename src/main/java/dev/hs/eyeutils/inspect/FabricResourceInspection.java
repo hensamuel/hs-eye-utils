@@ -37,6 +37,20 @@ public final class FabricResourceInspection {
         catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) { }
         return List.copyOf(result);
     }
+    public static ContainerReading inventory(Level level, BlockPos pos, Direction face) {
+        var storage=net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED.find(level,pos,face);
+        if(storage==null&&face!=null)storage=net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED.find(level,pos,null);
+        if(storage==null)return ContainerReading.NONE;
+        var snapshot=new StorageSnapshot(ContainerReading.MAX_SLOTS);
+        int i=0;
+        for(var view:storage){
+            if(i>=snapshot.size())break;
+            if(!view.isResourceBlank())snapshot.add(i,view.getResource().getItem(),view.getAmount());
+            i++;
+        }
+        var result=snapshot.finish();
+        return i==0?ContainerReading.NONE:new ContainerReading(i,result.slots());
+    }
     public static List<MachineReading> item(ItemStack stack) {
         if(stack.isEmpty()) return List.of();
         List<MachineReading> result = new ArrayList<>();

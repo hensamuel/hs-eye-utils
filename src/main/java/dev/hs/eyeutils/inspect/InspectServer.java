@@ -10,6 +10,7 @@ public final class InspectServer implements ModInitializer {
     @Override public void onInitialize(){
         ResourceInspection.install(new ResourceInspection.Provider() {
             public java.util.List<MachineReading> block(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction face) { return FabricResourceInspection.block(level,pos,face); }
+            public ContainerReading inventory(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction face) { return FabricResourceInspection.inventory(level,pos,face); }
             public java.util.List<MachineReading> item(net.minecraft.world.item.ItemStack stack) { return FabricResourceInspection.item(stack); }
         });
         PayloadTypeRegistry.serverboundPlay().register(InspectProtocol.EntityRequest.TYPE,InspectProtocol.EntityRequest.CODEC);

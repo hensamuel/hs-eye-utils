@@ -26,6 +26,13 @@ final class NeoForgeResourceInspection implements ResourceInspection.Provider {
         catch (RuntimeException | LinkageError ignored) {}
         return List.copyOf(out);
     }
+    public dev.hs.eyeutils.inspect.ContainerReading inventory(Level level, BlockPos pos, Direction face) {
+        var handler=lookup(level,pos,face,Capabilities.Item.BLOCK);
+        if(handler==null)return dev.hs.eyeutils.inspect.ContainerReading.NONE;
+        var snapshot=new dev.hs.eyeutils.inspect.StorageSnapshot(handler.size());
+        for(int i=0;i<snapshot.size();i++){var resource=handler.getResource(i);if(!resource.isEmpty())snapshot.add(i,resource.getItem(),handler.getAmountAsLong(i));}
+        return snapshot.finish();
+    }
     public List<MachineReading> item(ItemStack stack) {
         if (stack.isEmpty()) return List.of();
         var out = new ArrayList<MachineReading>();

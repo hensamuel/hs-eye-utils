@@ -28,3 +28,9 @@ A promoção anterior ocorreu antes da paridade. O núcleo de autorização e le
 Consulte [DEVELOPMENT.md](DEVELOPMENT.md). JDK 21 e JDK 8 podem ser necessários às ferramentas auxiliares do NeoForge e Forge, respectivamente. GitHub Actions compila e verifica os três JARs; a publicação exige tag explícita, sucesso dos três builds e validação de paridade. A versão interna é compartilhada, sem sufixo de loader.
 
 Referências: [NeoForge MDK](https://github.com/NeoForgeMDKs/MDK-26.3-ModDevGradle) e [Forge MDK](https://github.com/MinecraftForge/MDKExamples/tree/master/traditional-mdk/fg7).
+
+## Eye Inspect: refinamento da paridade
+
+A camada de HUD usa o mesmo ponto de extração vanilla nos três loaders. A leitura local não depende de conexão com o mod no servidor. A delegação para Jade continua integral.
+
+Referência arquitetural: [Jade 26.3 Fabric — UniversalPlugin](https://github.com/Snownee/Jade/blob/26.3-fabric/src/main/java/snownee/jade/addon/universal/UniversalPlugin.java), que separa armazenamento de itens, fluidos, energia e progresso. HEU utiliza as APIs nativas de transferência de cada loader, sem depender de Jade. Novas prévias de inventários de blocos de mods têm limite de 54 entradas, não extraem itens e não serializam NBT. Containers vanilla continuam com as verificações anteriores. Para servidores dedicados, `hs_eye_utils.inspect.modContainers` exige opt-in adicional além de `hs_eye_utils.inspect.containers`: capacidades de automação não garantem autorização de jogador. Mods com APIs privadas ainda exigem adaptadores específicos. Validação em jogo pendente.
