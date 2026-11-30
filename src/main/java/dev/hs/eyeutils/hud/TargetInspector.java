@@ -31,7 +31,9 @@ import java.util.Locale;
 /** Read-only target HUD. Server-only machine details are consumed through InspectClient. */
 public final class TargetInspector {
     private TargetInspector() {}
-    private static final boolean JADE_PRESENT=PlatformServices.get().isModLoaded("jade");
+    private static boolean jadePresent(){return PlatformServices.get().isModLoaded("jade");}
+    private static final System.Logger LOGGER=System.getLogger(TargetInspector.class.getName());
+    private static long lastFailureLog;
     private static ItemStack lastItem=ItemStack.EMPTY;
     private static Object itemWorld;
     private static long lastItemTime;
@@ -57,9 +59,15 @@ public final class TargetInspector {
     }
     public static void draw(GuiGraphicsExtractor g){
         var mc=Minecraft.getInstance();var cfg=ConfigManager.get();var c=cfg.inspector;
-        if(!c.enabled||JADE_PRESENT||mc.player==null||mc.level==null||mc.gui.hud.isHidden()||mc.gui.screen()!=null)return;
+        if(!c.enabled||jadePresent()||mc.player==null||mc.level==null||mc.gui.hud.isHidden()||mc.gui.screen()!=null)return;
         if((dev.hs.eyeutils.compat.ModCompat.POLICY.fixed()&&cfg.freeCamera.enabled)||cfg.orbitCamera.enabled||cfg.cinematic.enabled)return;
-        Panel panel=read(mc,c);if(panel==null)return;
+        Panel panel;
+        try { panel=read(mc,c); } catch (RuntimeException | LinkageError failure) {
+            long now=System.nanoTime();
+            if(lastFailureLog==0||now-lastFailureLog>10_000_000_000L){lastFailureLog=now;LOGGER.log(System.Logger.Level.WARNING,"Eye Inspect: falha ao ler alvo",failure);}
+            return;
+        }
+        if(panel==null)return;
         var inventory=dev.hs.eyeutils.inspect.ContainerReading.NONE;
         if(c.showContainers&&(!c.containersOnShift||mc.options.keyShift.isDown())){
             if(mc.hitResult instanceof BlockHitResult b)inventory=InspectClient.inventory(mc,b.getBlockPos());
@@ -119,9 +127,9 @@ public final class TargetInspector {
                 if(c.showItemResources)for(MachineReading reading:itemDetails(item.getItem()))lines.add(new Line(reading));
             }
             if(c.showIcon&&icon.isEmpty()&&!(entity instanceof net.minecraft.world.entity.player.Player)){
-                ItemStack picked=entity.getPickResult();if(picked!=null&&!picked.isEmpty())icon=picked;
+                try { ItemStack picked=entity.getPickResult();if(picked!=null&&!picked.isEmpty())icon=picked; } catch (RuntimeException | LinkageError ignored) { }
             }
-            LocalInspectProviders.entity(mc,entity,c,detailed,lines);
+            try { LocalInspectProviders.entity(mc,entity,c,detailed,lines); } catch (RuntimeException | LinkageError ignored) { }
             if(c.showHealth&&entity instanceof LivingEntity living){
                 float max=living.getMaxHealth(),health=living.getHealth();
                 if(Float.isFinite(max)&&Float.isFinite(health)&&max>0){maxHp=max;hp=Math.clamp(health,0f,max);}

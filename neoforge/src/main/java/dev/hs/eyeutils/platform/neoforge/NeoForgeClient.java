@@ -2,7 +2,6 @@ package dev.hs.eyeutils.platform.neoforge;
 
 import dev.hs.eyeutils.HsEyeUtilsClient;
 import dev.hs.eyeutils.hud.EyeHud;
-import dev.hs.eyeutils.hud.TargetInspector;
 import dev.hs.eyeutils.platform.PlatformServices;
 import dev.hs.eyeutils.inspect.InspectClient;
 import dev.hs.eyeutils.inspect.InspectProtocol;
@@ -56,6 +55,5 @@ public final class NeoForgeClient {
     }
     private void hud(RegisterGuiLayersEvent event) {
         event.registerAboveAll(Identifier.fromNamespaceAndPath("hs_eye_utils","overlay"), (g,d)->{ if (ready) EyeHud.draw(g,d); });
-        event.registerAboveAll(Identifier.fromNamespaceAndPath("hs_eye_utils","target_inspector"), (g,d)->{ if (ready) TargetInspector.draw(g); });
     }
 }

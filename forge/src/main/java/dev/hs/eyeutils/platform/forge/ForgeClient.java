@@ -2,7 +2,6 @@ package dev.hs.eyeutils.platform.forge;
 
 import dev.hs.eyeutils.HsEyeUtilsClient;
 import dev.hs.eyeutils.hud.EyeHud;
-import dev.hs.eyeutils.hud.TargetInspector;
 import dev.hs.eyeutils.platform.PlatformServices;
 import dev.hs.eyeutils.inspect.InspectClient;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -55,7 +54,6 @@ public final class ForgeClient {
         private static void hud(AddGuiOverlayLayersEvent event) {
             var layers = event.getLayeredDraw();
             layers.addAbove(ForgeLayeredDraw.POST_SLEEP_STACK, Identifier.fromNamespaceAndPath("hs_eye_utils","overlay"), ForgeLayeredDraw.TITLE_OVERLAY, (g,d)->{ if (ready) EyeHud.draw(g,d); });
-            layers.addAbove(ForgeLayeredDraw.POST_SLEEP_STACK, Identifier.fromNamespaceAndPath("hs_eye_utils","target_inspector"), ForgeLayeredDraw.TITLE_OVERLAY, (g,d)->{ if (ready) TargetInspector.draw(g); });
         }
     }
 }

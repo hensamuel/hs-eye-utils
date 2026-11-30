@@ -102,9 +102,10 @@ def test_v06_inspector_and_assets():
     assert (RES/mod['icon']).read_bytes()[16:24] == bytes.fromhex('0000040000000400')
     inspector=(JAVA/'hud/TargetInspector.java').read_text()
     assert 'mc.hitResult' in inspector and 'isModLoaded("jade")' in inspector and 'HitResult.Type.MISS' in inspector
-    assert 'TargetInspector.draw(g)' in (JAVA/'platform/fabric/FabricClient.java').read_text()
+    assert 'TargetInspector.draw(graphics)' in (JAVA/'mixin/InspectHudMixin.java').read_text()
+    assert 'InspectHudMixin' in json.loads((RES/'hs_eye_utils.mixins.json').read_text())['client']
     assert 'case INSPECT ->' in (JAVA/'ui/EyeSettingsScreen.java').read_text()
-    assert 'if(!c.enabled||JADE_PRESENT' in inspector
+    assert 'if(!c.enabled||jadePresent()' in inspector
     assert 'c.tintIcons ? argb : 0xFFFFFFFF' in (JAVA/'hud/EyeHud.java').read_text()
     assert 'e.button()==0' in (JAVA/'ui/HudLayoutScreen.java').read_text()
 

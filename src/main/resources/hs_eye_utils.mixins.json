@@ -13,7 +13,8 @@
     "KeyboardInputMixin",
     "FoodTooltipMixin",
     "FoodTooltipComponentMixin",
-    "DevWindowTitleMixin"
+    "DevWindowTitleMixin",
+    "InspectHudMixin"
   ],
   "injectors": {
     "defaultRequire": 1

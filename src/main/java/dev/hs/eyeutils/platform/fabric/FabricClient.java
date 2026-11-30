@@ -2,7 +2,6 @@ package dev.hs.eyeutils.platform.fabric;
 
 import dev.hs.eyeutils.HsEyeUtilsClient;
 import dev.hs.eyeutils.hud.EyeHud;
-import dev.hs.eyeutils.hud.TargetInspector;
 import dev.hs.eyeutils.inspect.InspectClient;
 import dev.hs.eyeutils.inspect.InspectProtocol;
 import dev.hs.eyeutils.ui.SettingsRouter;
@@ -23,7 +22,6 @@ public final class FabricClient implements ClientModInitializer {
         HsEyeUtilsClient.initialize(KeyMappingHelper::registerKeyMapping, KeyMapping.Category::register);
         ClientTickEvents.END_CLIENT_TICK.register(HsEyeUtilsClient::tick);
         HudElementRegistry.attachElementAfter(VanillaHudElements.TITLE_AND_SUBTITLE, Identifier.fromNamespaceAndPath("hs_eye_utils","overlay"), EyeHud::draw);
-        HudElementRegistry.attachElementAfter(VanillaHudElements.TITLE_AND_SUBTITLE, Identifier.fromNamespaceAndPath("hs_eye_utils","target_inspector"), (g,d)->TargetInspector.draw(g));
         InspectClient.installTransport(new InspectClient.Transport() {
             public boolean canSend(CustomPacketPayload.Type<?> type) { return ClientPlayNetworking.canSend(type); }
             public void send(CustomPacketPayload payload) { ClientPlayNetworking.send(payload); }
