@@ -5,8 +5,8 @@ import net.minecraftforge.fml.loading.FMLPaths;
 import java.nio.file.Path;
 public final class ForgePlatform implements PlatformAccess {
     public Path configDirectory() { return FMLPaths.CONFIGDIR.get(); }
-    public boolean isModLoaded(String modId) { return ModList.get().isLoaded(modId); }
+    public boolean isModLoaded(String modId) { return ModList.isLoaded(modId); }
     public String modName(String modId) {
-        return ModList.get().getModContainerById(modId).map(m -> m.getModInfo().getDisplayName()).orElse(modId);
+        return ModList.getModContainerById(modId).map(m -> m.getModInfo().getDisplayName()).orElse(modId);
     }
 }
