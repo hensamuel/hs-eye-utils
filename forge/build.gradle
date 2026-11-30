@@ -6,7 +6,7 @@ apply from: '../gradle/multiloader-client.gradle'
 base.archivesName = 'hs-eye-utils-forge'
 minecraft {
     mappings channel: 'official', version: '26.3'
-    runs { register('client') { args '-mixin.config=hs_eye_utils.mixins.json' } }
+    runs { register('client') { args '-mixin.config=hs_eye_utils.forge.mixins.json' } }
 }
 repositories {
     minecraft.mavenizer(it)
@@ -18,12 +18,7 @@ dependencies {
     implementation minecraft.dependency('net.minecraftforge:forge:26.3-66.1.8')
     annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.5'
 }
-jar { manifest { attributes 'MixinConfigs': 'hs_eye_utils.mixins.json' } }
+jar { manifest { attributes 'MixinConfigs': 'hs_eye_utils.forge.mixins.json' } }
 
-// Mixin 0.8.7 do Forge reconhece JAVA_21, mas não JAVA_25.
-// Mantém o bytecode e o runtime em Java 25; adapta somente o JSON do Forge.
-processResources {
-    filesMatching('hs_eye_utils.mixins.json') {
-        filter { String line -> line.replace('"JAVA_25"', '"JAVA_21"') }
-    }
-}
+// O Forge 0.8.7 usa um arquivo próprio, inclusive no classpath de desenvolvimento.
+sourceSets.main.resources.exclude 'hs_eye_utils.mixins.json'

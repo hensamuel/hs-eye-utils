@@ -27,13 +27,22 @@ jobs:
         run: |
           version=$(sed -n 's/^version=//p' gradle.properties)
           python3 - "$LOADER" "$version" <<'PY'
-          import sys,zipfile
+          import sys,zipfile,json
           loader,version=sys.argv[1:]
           with zipfile.ZipFile(f'{loader}/build/libs/hs-eye-utils-{loader}-{version}.jar') as z:
               names=set(z.namelist())
               meta='META-INF/neoforge.mods.toml' if loader=='neoforge' else 'META-INF/mods.toml'
               assert meta in names and version in z.read(meta).decode()
-              assert 'hs_eye_utils.mixins.json' in names
+              mixin='hs_eye_utils.forge.mixins.json' if loader=='forge' else 'hs_eye_utils.mixins.json'
+              assert mixin in names
+              config=json.loads(z.read(mixin))
+              assert config['compatibilityLevel']==('JAVA_21' if loader=='forge' else 'JAVA_25')
+              if loader=='forge':
+                  assert 'hs_eye_utils.mixins.json' not in names
+                  assert f'MixinConfigs: {mixin}' in z.read('META-INF/MANIFEST.MF').decode()
+                  shared=json.load(open('src/main/resources/hs_eye_utils.mixins.json'))
+                  shared['compatibilityLevel']='JAVA_21'
+                  assert config==shared, 'Forge mixin list diverged from shared configuration'
               assert 'dev/hs/eyeutils/HsEyeUtilsClient.class' in names
               assert 'fabric.mod.json' not in names
               assert not any(n.startswith('dev/hs/eyeutils/platform/fabric/') for n in names)
