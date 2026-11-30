@@ -38,6 +38,10 @@ jobs:
               config=json.loads(z.read(mixin))
               assert config['compatibilityLevel']==('JAVA_21' if loader=='forge' else 'JAVA_25')
               if loader=='forge':
+                  pack=json.loads(z.read('pack.mcmeta'))['pack']
+                  assert pack['min_format']==pack['max_format']==121
+                  assert pack['description']
+                  assert 'assets/hs_eye_utils/lang/pt_br.json' in names
                   assert 'hs_eye_utils.mixins.json' not in names
                   assert f'MixinConfigs: {mixin}' in z.read('META-INF/MANIFEST.MF').decode()
                   shared=json.load(open('src/main/resources/hs_eye_utils.mixins.json'))
