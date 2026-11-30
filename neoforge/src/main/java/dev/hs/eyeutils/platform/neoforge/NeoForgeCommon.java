@@ -12,6 +12,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class NeoForgeCommon {
     private final InspectServerLogic logic = new InspectServerLogic();
     public NeoForgeCommon(IEventBus bus) {
+        dev.hs.eyeutils.inspect.ResourceInspection.install(new NeoForgeResourceInspection());
         bus.addListener(this::register);
     }
     private void register(RegisterPayloadHandlersEvent event) {

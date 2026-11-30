@@ -21,6 +21,7 @@ import net.minecraftforge.api.distmarker.Dist;
 public final class ForgeClient {
     public ForgeClient() {
         ForgeInspectNetwork.register();
+        dev.hs.eyeutils.inspect.ResourceInspection.install(new ForgeResourceInspection());
         if (FMLEnvironment.dist == Dist.CLIENT) ClientEvents.register();
     }
     private static final class ClientEvents {

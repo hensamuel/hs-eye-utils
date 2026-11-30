@@ -14,11 +14,11 @@ Inicialização do cliente, configuração, HUD, mixins e lógica visual são co
 
 ## Paridade funcional — em desenvolvimento
 
-A promoção anterior ocorreu antes da paridade. O núcleo de autorização e leitura do Eye Inspect foi extraído para InspectServerLogic, compartilhado pelos loaders. Os adaptadores de rede opcionais foram adicionados para Forge e NeoForge, ainda aguardando compilação e testes de cliente/servidor. Os provedores de capacidades e a integração Sodium ainda precisam ser implementados. Nenhuma nova release será publicada por push de branch.
+A promoção anterior ocorreu antes da paridade. O núcleo de autorização e leitura do Eye Inspect foi extraído para InspectServerLogic, compartilhado pelos loaders. Os adaptadores de rede opcionais foram adicionados para Forge e NeoForge, ainda aguardando compilação e testes de cliente/servidor. Os provedores de capacidades nativas de energia e fluidos também foram adicionados e aguardam validação. A integração Sodium ainda precisa ser implementada onde houver versão compatível. Nenhuma nova release será publicada por push de branch.
 
 ## Limitações
 
-- Forge e NeoForge possuem adaptadores de transporte do Eye Inspect em validação, mas ainda não possuem provedores de energia/fluidos. A inspeção local permanece disponível; leituras ausentes não são inventadas.
+- Forge e NeoForge possuem adaptadores de transporte e provedores de energia/fluidos em validação. A inspeção local permanece disponível; leituras ausentes não são inventadas.
 - O menu nativo está disponível nos três; a integração do menu Sodium é exclusiva do Fabric nesta versão.
 - A validação inicial não certifica todas as integrações opcionais ou servidores dedicados. Os novos ports são voltados ao cliente.
 - Instale apenas um JAR: `-fa` (Fabric), `-nf` (NeoForge) ou `-fo` (Forge). Não misture loaders na mesma instância.
