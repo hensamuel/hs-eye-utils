@@ -4,9 +4,9 @@ license="Unlicense"
 [[mods]]
 modId="hs_eye_utils"
 version="${version}"
-displayName="HS Eye Utils (experimental Forge)"
+displayName="HS Eye Utils"
 displayTest="IGNORE_ALL_VERSION"
-description="Experimental client-side port; advanced Eye Inspect networking not yet available."
+description="Utilidades visuais e de câmera para o cliente; consultas remotas do Eye Inspect ainda não disponíveis."
 [[dependencies.hs_eye_utils]]
 modId="forge"
 mandatory=true

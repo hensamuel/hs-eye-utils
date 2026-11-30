@@ -3,7 +3,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '7.0.41'
 }
 apply from: '../gradle/multiloader-client.gradle'
-base.archivesName = 'hs-eye-utils-forge'
+base.archivesName = 'hs-eye-utils'
 minecraft {
     mappings channel: 'official', version: '26.3'
     runs { register('client') { args '-mixin.config=hs_eye_utils.forge.mixins.json' } }
@@ -22,3 +22,6 @@ jar { manifest { attributes 'MixinConfigs': 'hs_eye_utils.forge.mixins.json' } }
 
 // O Forge 0.8.7 usa um arquivo próprio, inclusive no classpath de desenvolvimento.
 sourceSets.main.resources.exclude 'hs_eye_utils.mixins.json'
+
+// Sufixo de distribuição: não altera a versão SemVer do mod.
+tasks.named('jar', Jar) { archiveClassifier = 'fo' }
