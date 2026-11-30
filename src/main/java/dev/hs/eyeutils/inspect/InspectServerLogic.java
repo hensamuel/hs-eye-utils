@@ -16,7 +16,7 @@ public final class InspectServerLogic {
 
     public void handle(ServerPlayer player, boolean dedicated, InspectProtocol.EntityRequest request,
                        boolean canReply, Consumer<InspectProtocol.EntityResponse> reply) {
-long now=System.nanoTime();Long previous=lastRequest.get(player);
+        long now=System.nanoTime();Long previous=lastRequest.get(player);
         if(previous!=null&&now-previous<200_000_000L)return;lastRequest.put(player,now);
         if(player.isSpectator()||!canReply)return;
         boolean allowed=Boolean.parseBoolean(System.getProperty("hs_eye_utils.inspect.containers",Boolean.toString(!dedicated)));
@@ -33,7 +33,6 @@ long now=System.nanoTime();Long previous=lastRequest.get(player);
 
     public void handle(ServerPlayer player, boolean dedicated, InspectProtocol.Request request,
                        boolean canReply, Consumer<InspectProtocol.Response> reply) {
-
         long now=System.nanoTime(); Long previous=lastRequest.get(player);
         if(previous!=null && now-previous<200_000_000L)return;
         lastRequest.put(player,now);

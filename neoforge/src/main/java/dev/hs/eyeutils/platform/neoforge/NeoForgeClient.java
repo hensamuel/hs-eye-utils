@@ -4,6 +4,10 @@ import dev.hs.eyeutils.HsEyeUtilsClient;
 import dev.hs.eyeutils.hud.EyeHud;
 import dev.hs.eyeutils.hud.TargetInspector;
 import dev.hs.eyeutils.platform.PlatformServices;
+import dev.hs.eyeutils.inspect.InspectClient;
+import dev.hs.eyeutils.inspect.InspectProtocol;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -21,8 +25,23 @@ public final class NeoForgeClient {
     public NeoForgeClient(IEventBus bus) {
         PlatformServices.install(new NeoForgePlatform());
         bus.addListener(this::keys);
+        bus.addListener(this::payloads);
+        InspectClient.installTransport(new InspectClient.Transport() {
+            public boolean canSend(CustomPacketPayload.Type<?> type) {
+                var listener = Minecraft.getInstance().getConnection();
+                return listener != null && listener.hasChannel(type);
+            }
+            public void send(CustomPacketPayload payload) {
+                var listener = Minecraft.getInstance().getConnection();
+                if (listener != null && listener.hasChannel(payload)) listener.send(payload);
+            }
+        });
         bus.addListener(this::hud);
         NeoForge.EVENT_BUS.addListener(this::tick);
+    }
+    private void payloads(RegisterClientPayloadHandlersEvent event) {
+        event.register(InspectProtocol.Response.TYPE, (packet,ctx)->InspectClient.receive(Minecraft.getInstance(),packet));
+        event.register(InspectProtocol.EntityResponse.TYPE, (packet,ctx)->InspectClient.receive(Minecraft.getInstance(),packet));
     }
     private void keys(RegisterKeyMappingsEvent event) {
         HsEyeUtilsClient.initialize(event::register, id -> {
