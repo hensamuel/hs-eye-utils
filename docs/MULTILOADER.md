@@ -4,9 +4,12 @@ Experimental client ports for Minecraft 26.3 / Java 25. Fabric is the reference;
 
 | Target | Build | Status |
 | --- | --- | --- |
-| Fabric | ./gradlew build | Existing full implementation |
-| NeoForge 26.3.0.118 | ./gradlew -p neoforge build | Experimental client |
-| Forge 26.3-66.1.8 | ./gradlew -p forge build | Experimental client |
+| Fabric | ./gradlew build | Functional — initial gameplay tests passed |
+| NeoForge 26.3.0.118 | ./gradlew -p neoforge build | Functional — initial gameplay tests passed |
+| Forge 26.3-66.1.8 | ./gradlew -p forge build | Build correction pending; gameplay not tested |
+
+## Validação inicial — 30/11/2026
+Fabric e NeoForge executados em jogo e testados pelo autor e colegas, com resultado positivo relatado pelo autor. A compilação local do NeoForge também foi concluída no Windows com JDK 25; a tarefa downloadAssets requer JDK 21. Forge ainda não foi testado em jogo; a compilação no CI apresentou erros em ForgePlatform.java. A validação inicial não certifica todos os recursos, integrações opcionais ou servidores dedicados.
 
 ## Architecture
 Shared client initialization, key mappings, tick processing, feature logic, configuration, HUD drawing, mixins and resources are compiled from src/main. Each loader binds its own key, tick and HUD events. PlatformAccess isolates configuration and mod detection. Fabric-only networking, fluid/energy lookups and Sodium bridge are excluded from the two new JARs. No duplicated feature logic.
