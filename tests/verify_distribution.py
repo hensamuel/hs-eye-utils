@@ -6,6 +6,11 @@ import zipfile
 from pathlib import Path
 
 loader, jar, version = sys.argv[1:]
+root = Path(__file__).resolve().parents[1]
+mc = next(line.split('=',1)[1] for line in (root/'gradle.properties').read_text().splitlines() if line.startswith('minecraft_version='))
+suffix = {'fabric':'fa','neoforge':'nf','forge':'fo'}[loader]
+dev = '-dev' if version.endswith('-dev') else ''
+assert Path(jar).name == f'hs-eye-utils-{version.removesuffix("-dev")}+mc{mc}-{suffix}{dev}.jar'
 with zipfile.ZipFile(jar) as z:
     names = set(z.namelist())
     assert z.testzip() is None

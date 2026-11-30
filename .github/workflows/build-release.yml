@@ -45,7 +45,10 @@ jobs:
         shell: bash
         run: |
           version=$(sed -n 's/^version=//p' gradle.properties)
-          jar="$DIRECTORY/build/libs/hs-eye-utils-$version-$SUFFIX.jar"
+          mc=$(sed -n 's/^minecraft_version=//p' gradle.properties)
+          base=${version%-dev}
+          dev=""; if [[ "$version" == *-dev ]]; then dev="-dev"; fi
+          jar="$DIRECTORY/build/libs/hs-eye-utils-$base+mc$mc-$SUFFIX$dev.jar"
           test -s "$jar"
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             [[ "$GITHUB_REF_NAME" == "v$version" ]]
@@ -93,10 +96,13 @@ jobs:
             echo "Release já publicada; não sobrescrever artefatos."
             exit 0
           fi
+          mc=$(sed -n 's/^minecraft_version=//p' gradle.properties)
+          base=${version%-dev}
+          dev=""; if [[ "$version" == *-dev ]]; then dev="-dev"; fi
           for suffix in fa nf fo; do
-            test -s "dist/hs-eye-utils-$version-$suffix.jar"
+            test -s "dist/hs-eye-utils-$base+mc$mc-$suffix$dev.jar"
           done
-          (cd dist && sha256sum "hs-eye-utils-$version-fa.jar" "hs-eye-utils-$version-nf.jar" "hs-eye-utils-$version-fo.jar" > SHA256SUMS.txt)
+          (cd dist && sha256sum "hs-eye-utils-$base+mc$mc-fa$dev.jar" "hs-eye-utils-$base+mc$mc-nf$dev.jar" "hs-eye-utils-$base+mc$mc-fo$dev.jar" > SHA256SUMS.txt)
           args=(--title "HS Eye Utils $tag")
           if [[ "$version" == *-* ]]; then args+=(--prerelease); fi
           if [[ -f "$notes" ]]; then args+=(--notes-file "$notes"); else args+=(--generate-notes); fi

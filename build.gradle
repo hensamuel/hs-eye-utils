@@ -53,4 +53,10 @@ java {
 }
 
 // Sufixo de distribuição: não altera a versão SemVer do mod.
-tasks.named('jar', Jar) { archiveClassifier = 'fa' }
+tasks.named('jar', Jar) {
+    def modVersion = project.version.toString()
+    def dev = modVersion.endsWith('-dev')
+    def releaseVersion = dev ? modVersion.substring(0, modVersion.length()-4) : modVersion
+    archiveClassifier = 'fa'
+    archiveFileName = "hs-eye-utils-${releaseVersion}+mc${project.minecraft_version}-fa${dev ? '-dev' : ''}.jar"
+}

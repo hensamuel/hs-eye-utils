@@ -2,6 +2,7 @@ def shared = file('../src/main')
 def props = new Properties()
 file('../gradle.properties').withInputStream { props.load(it) }
 version = props.getProperty('version')
+ext.minecraftTarget = props.getProperty('minecraft_version')
 group = 'dev.hs'
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 sourceSets.main.java {

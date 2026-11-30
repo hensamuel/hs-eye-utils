@@ -24,4 +24,10 @@ jar { manifest { attributes 'MixinConfigs': 'hs_eye_utils.forge.mixins.json' } }
 sourceSets.main.resources.exclude 'hs_eye_utils.mixins.json'
 
 // Sufixo de distribuição: não altera a versão SemVer do mod.
-tasks.named('jar', Jar) { archiveClassifier = 'fo' }
+tasks.named('jar', Jar) {
+    def modVersion = project.version.toString()
+    def dev = modVersion.endsWith('-dev')
+    def releaseVersion = dev ? modVersion.substring(0, modVersion.length()-4) : modVersion
+    archiveClassifier = 'fo'
+    archiveFileName = "hs-eye-utils-${releaseVersion}+mc${project.minecraftTarget}-fo${dev ? '-dev' : ''}.jar"
+}

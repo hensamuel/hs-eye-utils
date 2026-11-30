@@ -61,9 +61,9 @@ No Windows use `gradlew.bat`. Mantenha JDK 25 como padrão; o download de assets
 
 | Loader | JAR de distribuição | Instância de desenvolvimento |
 |---|---|---|
-| Fabric | `build/libs/hs-eye-utils-1.1.0-fa.jar` | `run/` |
-| NeoForge | `neoforge/build/libs/hs-eye-utils-1.1.0-nf.jar` | `neoforge/run/` |
-| Forge | `forge/build/libs/hs-eye-utils-1.1.0-fo.jar` | `forge/runs/main/client/` |
+| Fabric | `build/libs/hs-eye-utils-1.1.0+mc26.3-fa-dev.jar` | `run/` |
+| NeoForge | `neoforge/build/libs/hs-eye-utils-1.1.0+mc26.3-nf-dev.jar` | `neoforge/run/` |
+| Forge | `forge/build/libs/hs-eye-utils-1.1.0+mc26.3-fo-dev.jar` | `forge/runs/main/client/` |
 
 ## Onde ficam os arquivos
 
@@ -107,3 +107,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-all-loaders.ps1
 ```
 
 Os scripts compilam sequencialmente e só abrem os clientes se os três builds passarem. Cada cliente mantém seu diretório de execução. O título da janela recebe o prefixo do loader via `HEU_DEV_LOADER`, sem mudar o título de instalações normais. No Linux os logs de inicialização ficam em `.gradle/hs-dev-logs/`; no Windows cada cliente tem seu próprio terminal. Argumentos Gradle adicionais, como `-Porg.gradle.java.installations.paths=...`, podem ser repassados ao script. Limite FPS e distância de renderização para testar três clientes em máquinas com pouca RAM/VRAM.
+
+A partir de 1.1.0: `hs-eye-utils-<versão>+mc<minecraft>-<fa|nf|fo>[-dev].jar`. A versão interna permanece SemVer, e a versão de Minecraft vem de gradle.properties.
