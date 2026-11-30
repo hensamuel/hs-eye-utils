@@ -42,6 +42,8 @@ jobs:
                   assert f'MixinConfigs: {mixin}' in z.read('META-INF/MANIFEST.MF').decode()
                   shared=json.load(open('src/main/resources/hs_eye_utils.mixins.json'))
                   shared['compatibilityLevel']='JAVA_21'
+                  assert config.pop('minVersion')=='0.8.7'
+                  assert 'dev/hs/eyeutils/platform/forge/ForgeClient.class' in names
                   assert config==shared, 'Forge mixin list diverged from shared configuration'
               assert 'dev/hs/eyeutils/HsEyeUtilsClient.class' in names
               assert 'fabric.mod.json' not in names
