@@ -1,4 +1,4 @@
-# Suporte multiplataforma — 1.1.0
+# Suporte multiplataforma — 1.1.0-dev
 
 Minecraft Java 26.3 / Java 25. Fabric é a implementação de referência; os três loaders passaram pela validação inicial relatada pelo autor em 30/11/2026.
 
@@ -12,6 +12,10 @@ Minecraft Java 26.3 / Java 25. Fabric é a implementação de referência; os tr
 
 Inicialização do cliente, configuração, HUD, mixins e lógica visual são compartilhados. Cada loader registra seus próprios eventos de teclado, tick e HUD. PlatformAccess isola a detecção de mods e o diretório de configuração. Forge usa configuração Mixin 0.8.7 própria (JAVA_21) e metadados de recursos específicos; o bytecode e o runtime permanecem Java 25.
 
+## Paridade funcional — em desenvolvimento
+
+A promoção anterior ocorreu antes da paridade. O núcleo de autorização e leitura do Eye Inspect foi extraído para InspectServerLogic, compartilhado pelos loaders. Os adaptadores de rede e capacidades e a integração Sodium ainda precisam ser implementados e validados. Nenhuma nova release será publicada por push de branch.
+
 ## Limitações
 
 - Forge e NeoForge ainda não possuem transporte de servidor do Eye Inspect nem provedores de energia/fluidos. A inspeção local permanece disponível; leituras ausentes não são inventadas.
@@ -21,6 +25,6 @@ Inicialização do cliente, configuração, HUD, mixins e lógica visual são co
 
 ## Desenvolvimento e distribuição
 
-Consulte [DEVELOPMENT.md](DEVELOPMENT.md). JDK 21 e JDK 8 podem ser necessários às ferramentas auxiliares do NeoForge e Forge, respectivamente. GitHub Actions compila e verifica os três JARs; a publicação exige sucesso dos três builds. A versão interna é compartilhada, sem sufixo de loader.
+Consulte [DEVELOPMENT.md](DEVELOPMENT.md). JDK 21 e JDK 8 podem ser necessários às ferramentas auxiliares do NeoForge e Forge, respectivamente. GitHub Actions compila e verifica os três JARs; a publicação exige tag explícita, sucesso dos três builds e validação de paridade. A versão interna é compartilhada, sem sufixo de loader.
 
 Referências: [NeoForge MDK](https://github.com/NeoForgeMDKs/MDK-26.3-ModDevGradle) e [Forge MDK](https://github.com/MinecraftForge/MDKExamples/tree/master/traditional-mdk/fg7).

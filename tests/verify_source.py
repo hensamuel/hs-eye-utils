@@ -115,7 +115,7 @@ def test_v061_inspector():
     assert 'healthRatio' not in inspector and 'heu$destroyBlockPos()' in inspector
     assert 'isDestroying()' in inspector and 'state.getDestroyProgress' in inspector
     assert 'opacity = 50' in config and '#6300C2' in config
-    server=(JAVA/'inspect/InspectServer.java').read_text(); client=(JAVA/'inspect/InspectClient.java').read_text()
+    server=(JAVA/'inspect/InspectServerLogic.java').read_text(); client=(JAVA/'inspect/InspectClient.java').read_text()
     assert 'hasChunkAt(pos)' in server and 'target.getBlockPos().equals(pos)' in server
     assert '200_000_000L' in server and 'ClientPlayNetworking.canSend' in (JAVA/'platform/fabric/FabricClient.java').read_text()
     assert 'firstSerial' in client and 'lastResponse' in client and 'targetState' in client
@@ -128,7 +128,7 @@ def test_v061_inspector():
 def test_v07_inspect_pipeline():
     inspect=(JAVA/'hud/TargetInspector.java').read_text()
     local=(JAVA/'inspect/LocalInspectProviders.java').read_text()
-    server=(JAVA/'inspect/InspectServer.java').read_text()
+    server=(JAVA/'inspect/InspectServerLogic.java').read_text()
     protocol=(JAVA/'inspect/InspectProtocol.java').read_text()
     assert 'BLOCK_READERS' in local and 'MINEABLE_WITH_PICKAXE' in local
     assert 'MachineReading.decode' in (JAVA/'inspect/InspectClient.java').read_text()
@@ -156,7 +156,7 @@ def test_v071_language_camera_and_zoom():
     assert 'lastScrollTime' in zoom and 'c.factor=sessionFactor' in zoom
     cinema=(JAVA/'features/CinematicCameraFeature.java').read_text()
     assert 'Optics.cinemaElevation(pitch)' in cinema and 'Optics.cinemaLook(pitch)' in cinema
-    assert 'process.smelting' in (JAVA/'inspect/InspectServer.java').read_text()
+    assert 'process.smelting' in (JAVA/'inspect/InspectServerLogic.java').read_text()
 
 def test_v081_pet_asset_and_compat():
     asset=RES/'assets/hs_eye_utils/textures/gui/sprites/hud/indicators/HEU_Pet_ESP_Icon.png'
@@ -230,7 +230,7 @@ def test_v0100_features():
     assert 'SpeedCurve.progress' in (JAVA/'features/Optics.java').read_text()
     assert 'c.zoomInTimeline' in (JAVA/'features/ZoomFeature.java').read_text()
     assert 'ModCompat.POLICY.food()' in (JAVA/'hud/FoodTooltip.java').read_text()
-    assert 'hs_eye_utils.inspect.containers' in (JAVA/'inspect/InspectServer.java').read_text()
+    assert 'hs_eye_utils.inspect.containers' in (JAVA/'inspect/InspectServerLogic.java').read_text()
     assert 'getLootTable()==null' in (JAVA/'inspect/ContainerInspection.java').read_text()
     assert 'ContainerReading.decode' in (JAVA/'inspect/InspectClient.java').read_text()
     assert 'renderInventory' in (JAVA/'hud/TargetInspector.java').read_text()
