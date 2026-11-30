@@ -160,7 +160,8 @@ public final class TargetInspector {
                 var path=id.getPath().replace('/','.');
                 for(String prefix:List.of("fluid.","block.")){
                     var key=prefix+id.getNamespace()+"."+path;
-                    if(net.minecraft.client.resources.language.I18n.exists(key))return tr(key);
+                    String translated=tr(key);
+                    if(!key.equals(translated))return translated;
                 }
             }
         }
