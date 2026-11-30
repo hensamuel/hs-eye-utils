@@ -91,3 +91,19 @@ Não duplique a mesma dependência. Para testar sem Sodium, retire-o de run/mods
 - Mixin/NoSuchMethodError: confirme versão do jogo, mapeamentos, alvo da injeção e versões dos mods.
 
 Consulte [testes](TESTING.md) antes de abrir PR. O processo de build não substitui testes em jogo.
+
+## Teste simultâneo dos três loaders
+
+A partir da raiz do repositório, com os JDKs auxiliares já configurados:
+
+```bash
+bash scripts/test-all-loaders.sh
+```
+
+No Windows (PowerShell):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-all-loaders.ps1
+```
+
+Os scripts compilam sequencialmente e só abrem os clientes se os três builds passarem. Cada cliente mantém seu diretório de execução. O título da janela recebe o prefixo do loader via `HEU_DEV_LOADER`, sem mudar o título de instalações normais. No Linux os logs de inicialização ficam em `.gradle/hs-dev-logs/`; no Windows cada cliente tem seu próprio terminal. Argumentos Gradle adicionais, como `-Porg.gradle.java.installations.paths=...`, podem ser repassados ao script. Limite FPS e distância de renderização para testar três clientes em máquinas com pouca RAM/VRAM.

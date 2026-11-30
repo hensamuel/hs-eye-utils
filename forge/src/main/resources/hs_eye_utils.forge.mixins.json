@@ -13,7 +13,8 @@
     "MiningProgressAccessor",
     "KeyboardInputMixin",
     "FoodTooltipMixin",
-    "FoodTooltipComponentMixin"
+    "FoodTooltipComponentMixin",
+    "DevWindowTitleMixin"
   ],
   "injectors": {
     "defaultRequire": 1
