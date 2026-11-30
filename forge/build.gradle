@@ -19,3 +19,11 @@ dependencies {
     annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.5'
 }
 jar { manifest { attributes 'MixinConfigs': 'hs_eye_utils.mixins.json' } }
+
+// Mixin 0.8.7 do Forge reconhece JAVA_21, mas não JAVA_25.
+// Mantém o bytecode e o runtime em Java 25; adapta somente o JSON do Forge.
+processResources {
+    filesMatching('hs_eye_utils.mixins.json') {
+        filter { String line -> line.replace('"JAVA_25"', '"JAVA_21"') }
+    }
+}
