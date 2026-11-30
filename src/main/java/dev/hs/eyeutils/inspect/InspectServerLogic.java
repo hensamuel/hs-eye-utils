@@ -45,8 +45,8 @@ public final class InspectServerLogic {
         if(target.getType()!=HitResult.Type.BLOCK || !target.getBlockPos().equals(pos))return;
         if(level.getBlockState(pos).isAir())return;
         var lines=new ArrayList<MachineReading>();
-        if(level.getBlockEntity(pos) instanceof AbstractFurnaceBlockEntity furnace && !furnace.isLocked() && furnace.canOpen(player)){
-            var access=(FurnaceProgressAccessor)(Object)furnace;
+        if(level.getBlockEntity(pos) instanceof AbstractFurnaceBlockEntity furnace && !furnace.isLocked() && furnace.canOpen(player)
+            && (Object)furnace instanceof FurnaceProgressAccessor access){
             int total=access.heu$cookingTotalTime(), progress=access.heu$cookingTimer();
             if(total>0 && progress>=0)lines.add(new MachineReading(MachineReading.Kind.PROCESS,"process.smelting",Math.min(100,Math.round(progress*100.0/total))+"%",progress,total));
         }

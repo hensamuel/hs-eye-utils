@@ -30,8 +30,25 @@ public final class InspectClient {
     }
     private static Transport transport;
     public static void installTransport(Transport value) { transport = java.util.Objects.requireNonNull(value); }
+    private static final InspectServerLogic LOCAL_LOGIC=new InspectServerLogic();
     private static boolean canSend(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<?> type) {
-        return transport != null && transport.canSend(type);
+        return (transport != null && transport.canSend(type)) || Minecraft.getInstance().getSingleplayerServer()!=null;
+    }
+    private static void send(Minecraft mc,net.minecraft.network.protocol.common.custom.CustomPacketPayload packet){
+        if(transport!=null&&transport.canSend(packet.type())){transport.send(packet);return;}
+        // Only the integrated server; never query a remote world directly.
+        var server=mc.getSingleplayerServer();
+        if(server==null||mc.player==null)return;
+        var uuid=mc.player.getUUID();
+        var requestedWorld=mc.level;
+        server.execute(()->{
+            var player=server.getPlayerList().getPlayer(uuid);
+            if(player==null)return;
+            if(packet instanceof InspectProtocol.Request request)
+                LOCAL_LOGIC.handle(player,false,request,true,response->mc.execute(()->{if(mc.level==requestedWorld)receive(mc,response);}));
+            else if(packet instanceof InspectProtocol.EntityRequest request)
+                LOCAL_LOGIC.handle(player,false,request,true,response->mc.execute(()->{if(mc.level==requestedWorld)receive(mc,response);}));
+        });
     }
     public static void receive(Minecraft mc, InspectProtocol.EntityResponse response) {
         if(mc.level!=world||entityTarget==null||entityTarget.getId()!=response.entityId()||!(mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit)||hit.getEntity()!=entityTarget||response.serial()<entityFirst||response.serial()<=entityAccepted||response.serial()>serial)return;
@@ -52,7 +69,7 @@ public final class InspectClient {
             if(!(e instanceof net.minecraft.world.entity.vehicle.ContainerEntity||e instanceof net.minecraft.world.entity.animal.equine.AbstractChestedHorse)){clear();return;}
             if(world!=mc.level||entityTarget!=e){clear();world=mc.level;entityTarget=e;entityFirst=serial+1;entityAccepted=serial;}
             long now=System.nanoTime();
-            if(now-lastRequest>=300_000_000L){lastRequest=now;transport.send(new InspectProtocol.EntityRequest(e.getId(),++serial));}
+            if(now-lastRequest>=300_000_000L){lastRequest=now;send(mc,new InspectProtocol.EntityRequest(e.getId(),++serial));}
             return;
         }
         if(entityTarget!=null)clear();
@@ -66,7 +83,7 @@ public final class InspectClient {
         long now=System.nanoTime();
         if(now-lastRequest>=300_000_000L){
             lastRequest=now;serial++;
-            transport.send(new InspectProtocol.Request(target,serial,config.inspector.showContainers&&(!config.inspector.containersOnShift||mc.options.keyShift.isDown())));
+            send(mc,new InspectProtocol.Request(target,serial,config.inspector.showContainers&&(!config.inspector.containersOnShift||mc.options.keyShift.isDown())));
         }
     }
     public static List<MachineReading> details(Minecraft mc,BlockPos pos){

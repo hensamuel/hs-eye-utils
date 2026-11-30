@@ -76,6 +76,7 @@ public final class TargetInspector {
         int columns=Math.min(9,Math.max(1,(g.guiWidth()-12)/18));
         int gridHeight=inventory.size()>0?14+18*((inventory.size()+columns-1)/columns):0;
         panel=trim(panel,Math.max(34,g.guiHeight()-gridHeight));
+        g.nextStratum();
         if(gridHeight>0&&gridHeight+panelHeight(panel)<=g.guiHeight())renderInventory(g,panel,c,inventory,columns,gridHeight);
         else render(g,panel,c);
     }
@@ -153,6 +154,16 @@ public final class TargetInspector {
     }
     private static String readingText(MachineReading r){return readingLabel(r)+": "+r.value();}
     private static String readingLabel(MachineReading r){
+        if(r.kind()==MachineReading.Kind.FLUID&&!r.label().equals("fluid.empty")){
+            var id=Identifier.tryParse(r.label());
+            if(id!=null){
+                var path=id.getPath().replace('/','.');
+                for(String prefix:List.of("fluid.","block.")){
+                    var key=prefix+id.getNamespace()+"."+path;
+                    if(net.minecraft.client.resources.language.I18n.exists(key))return tr(key);
+                }
+            }
+        }
         return switch(r.label()){
             case "process.smelting", "Fundição" -> tr("heu.text.fundicao_46c90");
             case "slot.input", "Entrada" -> tr("heu.text.entrada_3e2b8");
