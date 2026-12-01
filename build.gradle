@@ -51,6 +51,3 @@ java {
     targetCompatibility = JavaVersion.VERSION_25
     withSourcesJar()
 }
-
-// Sufixo de distribuição: não altera a versão SemVer do mod.
-tasks.named('jar', Jar) { archiveClassifier = 'fa' }

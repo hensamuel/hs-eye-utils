@@ -12,13 +12,16 @@ import dev.hs.eyeutils.features.ZoomFeature;
 import dev.hs.eyeutils.ui.SettingsRouter;
 import dev.hs.eyeutils.hud.EyeHud;
 import dev.hs.eyeutils.hud.TargetInspector;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 /** Available key mappings are registered with vanilla Controls; delegated features register none. */
-public final class HsEyeUtilsClient  {
+public final class HsEyeUtilsClient implements ClientModInitializer {
     public static final String MOD_ID = "hs_eye_utils";
     public static KeyMapping ZOOM;
     public static KeyMapping CAMERA_DISTANCE;
@@ -26,15 +29,14 @@ public final class HsEyeUtilsClient  {
     private static KeyMapping settings, nightVision, petVision, freeCamera, orbitCamera, cinematic, fov, inspector;
     private static boolean fixedHoldPrevious, orbitHoldPrevious, cinematicHoldPrevious;
 
-    private static java.util.function.Consumer<KeyMapping> keyRegistrar;
-    public static void initialize(java.util.function.Consumer<KeyMapping> registrar, java.util.function.Function<Identifier, KeyMapping.Category> categoryFactory) {
-        keyRegistrar = registrar;
+    @Override
+    public void onInitializeClient() {
         ModCompat.log();
         ConfigManager.load();
         FreeCameraFeature.reset(); // camera anchors are world-specific, never restored from JSON
         CinematicCameraFeature.reset();
         ConfigManager.save();
-        var category = categoryFactory.apply(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
+        var category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         settings = key("config", InputConstants.KEY_K, category);
         nightVision = key("night_vision", InputConstants.KEY_N, category);
         petVision = key("pet_vision", InputConstants.KEY_P, category);
@@ -45,14 +47,17 @@ public final class HsEyeUtilsClient  {
         orbitCamera = key("orbit_camera", InputConstants.KEY_B, category);
         cinematic = key("cinematic_camera", InputConstants.KEY_G, category);
         fov = key("fov", InputConstants.KEY_V, category);
+        ClientTickEvents.END_CLIENT_TICK.register(HsEyeUtilsClient::tick);
+        EyeHud.register();
+        TargetInspector.register();
+        dev.hs.eyeutils.inspect.InspectClient.register();
         inspector = key("inspector", InputConstants.KEY_I, category);
     }
     private static KeyMapping key(String id, int key, KeyMapping.Category category) {
-        var mapping = new KeyMapping("key." + MOD_ID + "." + id, InputConstants.Type.KEYBOARD, key, category);
-        keyRegistrar.accept(mapping);
-        return mapping;
+        return KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key." + MOD_ID + "." + id, InputConstants.Type.KEYBOARD, key, category));
     }
-    public static void tick(Minecraft mc) {
+    private static void tick(Minecraft mc) {
         dev.hs.eyeutils.inspect.InspectClient.tick(mc);
         while (settings.consumeClick()) {
             if (mc.gui.screen() == null) SettingsRouter.open(mc);

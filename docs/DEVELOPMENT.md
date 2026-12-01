@@ -1,6 +1,6 @@
 # Ambiente de desenvolvimento
 
-## Versões da base 1.1.0
+## Versões da base 1.0.0
 
 | Componente | Versão |
 |---|---|
@@ -10,9 +10,6 @@
 | Fabric Loom | 1.19-SNAPSHOT |
 | Fabric Loader | 0.20.1 |
 | Fabric API | 0.166.2+26.3 |
-| NeoForge | 26.3.0.118 |
-| Forge | 26.3-66.1.8 |
-| ForgeGradle | 7.0.41 |
 | Sodium para compilação/teste opcional | 0.9.3 + MC 26.3 |
 
 `gradle.properties` e `gradle/wrapper/gradle-wrapper.properties` são as fontes de verdade. O Wrapper resolve a distribuição Gradle; não é necessário instalar Gradle global. A primeira compilação exige acesso aos repositórios de dependências.
@@ -47,23 +44,6 @@ java -version
 ```
 
 Para JDK portátil, defina `$env:JAVA_HOME` com o caminho da pasta do JDK e acrescente `"$env:JAVA_HOME\bin"` ao PATH. No IntelliJ IDEA, importe como Gradle, escolha Wrapper e Gradle JVM JDK 25.
-
-## NeoForge e Forge
-
-```bash
-./gradlew -p neoforge clean build
-./gradlew -p neoforge runClient
-./gradlew -p forge clean build
-./gradlew -p forge runClient
-```
-
-No Windows use `gradlew.bat`. Mantenha JDK 25 como padrão; o download de assets do NeoForge pode exigir JDK 21 e o Slime Launcher do ForgeGradle 7 exige JDK 8. São toolchains auxiliares do desenvolvimento, não requisitos adicionais do mod para jogadores.
-
-| Loader | JAR de distribuição | Instância de desenvolvimento |
-|---|---|---|
-| Fabric | `build/libs/hs-eye-utils-1.1.0-fa.jar` | `run/` |
-| NeoForge | `neoforge/build/libs/hs-eye-utils-1.1.0-nf.jar` | `neoforge/run/` |
-| Forge | `forge/build/libs/hs-eye-utils-1.1.0-fo.jar` | `forge/runs/main/client/` |
 
 ## Onde ficam os arquivos
 

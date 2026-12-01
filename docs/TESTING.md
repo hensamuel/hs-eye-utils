@@ -60,8 +60,8 @@ Registre sistema, Java, Fabric, mods, commit e resultados reais; não marque tes
 
 1. Confirme versão em gradle.properties e documentação, com schema preservado quando compatível.
 2. Execute verificações, build limpo e testes em jogo relevantes. Resolva falhas antes de publicar.
-3. Compile os três loaders; verifique os JARs `-fa`, `-nf`, `-fo`, os metadados específicos e os recursos.
-4. Promova o commit validado para main; o workflow publica a tag e a release somente após os três builds e verificações.
-5. Publique SHA-256 dos três JARs para integridade. Não distribua JAR de fontes como mod.
+3. Identifique o JAR normal em build/libs; verifique fabric.mod.json, versão e recursos.
+4. Crie a tag correspondente ao commit validado, publique as notas e anexe o JAR compilado.
+5. Opcionalmente publique SHA-256 para integridade. Não distribua JAR de fontes como mod.
 
 A v1.0.0 foi promovida a partir da candidata aprovada pelo autor; a compilação do commit de promoção e os artefatos de distribuição devem ser confirmados no ambiente de desenvolvimento.

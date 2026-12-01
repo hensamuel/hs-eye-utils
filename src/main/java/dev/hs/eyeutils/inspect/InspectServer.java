@@ -16,10 +16,6 @@ import java.util.WeakHashMap;
 public final class InspectServer implements ModInitializer {
     private final Map<ServerPlayer,Long> lastRequest=new WeakHashMap<>();
     @Override public void onInitialize(){
-        ResourceInspection.install(new ResourceInspection.Provider() {
-            public java.util.List<MachineReading> block(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction face) { return FabricResourceInspection.block(level,pos,face); }
-            public java.util.List<MachineReading> item(net.minecraft.world.item.ItemStack stack) { return FabricResourceInspection.item(stack); }
-        });
         PayloadTypeRegistry.serverboundPlay().register(InspectProtocol.EntityRequest.TYPE,InspectProtocol.EntityRequest.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(InspectProtocol.EntityResponse.TYPE,InspectProtocol.EntityResponse.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(InspectProtocol.EntityRequest.TYPE,(request,context)->{

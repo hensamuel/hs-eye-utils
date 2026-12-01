@@ -1,4 +1,4 @@
-# Documentação HS Eye Utils — 1.1.0
+# Documentação HS Eye Utils — 1.0.0
 
 ## Guias atuais
 
@@ -12,8 +12,6 @@
 | [Assets HUD](HUD_ASSETS.md) | Sprites, nomes e processamento de recursos |
 | [Exemplo JSON](hs-eye-utils.example.json) | Schema 15 e valores de referência |
 | [Contribuição](../CONTRIBUTING.md) | Convenções e fluxo de pull requests |
-| [Suporte multiplataforma](MULTILOADER.md) | Loaders, testes e limitações |
-| [Changelog 1.1.0](CHANGELOG-1.1.0.md) | Primeira versão estável multiplataforma |
 | [Changelog 1.0.0](CHANGELOG-1.0.0.md) | Escopo da versão estável |
 
 ## Histórico

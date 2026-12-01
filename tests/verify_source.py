@@ -74,7 +74,7 @@ def test_zoom_hud_and_menu():
     assert 'ZoomFeature.scroll(yoffset)' in source('src/main/java/dev/hs/eyeutils/mixin/MouseHandlerMixin.java')
     food=source('src/main/java/dev/hs/eyeutils/hud/FoodPreview.java')
     assert 'DataComponents.FOOD' in food and 'food.saturation()' in food
-    assert 'HudElementRegistry.attachElementAfter' in (JAVA/'platform/fabric/FabricClient.java').read_text()
+    assert 'HudElementRegistry.attachElementAfter' in hud
     assert 'new HudLayoutScreen(this)' in menu and 'new PetSelectionScreen(this)' in menu
     assert '.createExternalPage()' in sodium and '.setColorTheme' in sodium
     for key in ['config','night_vision','pet_vision','zoom','free_camera','orbit_camera','cinematic_camera','fov']:
@@ -102,7 +102,7 @@ def test_v06_inspector_and_assets():
     assert (RES/mod['icon']).read_bytes()[16:24] == bytes.fromhex('0000040000000400')
     inspector=(JAVA/'hud/TargetInspector.java').read_text()
     assert 'mc.hitResult' in inspector and 'isModLoaded("jade")' in inspector and 'HitResult.Type.MISS' in inspector
-    assert 'TargetInspector.draw(g)' in (JAVA/'platform/fabric/FabricClient.java').read_text()
+    assert 'TargetInspector.register()' in (JAVA/'HsEyeUtilsClient.java').read_text()
     assert 'case INSPECT ->' in (JAVA/'ui/EyeSettingsScreen.java').read_text()
     assert 'if(!c.enabled||JADE_PRESENT' in inspector
     assert 'c.tintIcons ? argb : 0xFFFFFFFF' in (JAVA/'hud/EyeHud.java').read_text()
@@ -117,9 +117,9 @@ def test_v061_inspector():
     assert 'opacity = 50' in config and '#6300C2' in config
     server=(JAVA/'inspect/InspectServer.java').read_text(); client=(JAVA/'inspect/InspectClient.java').read_text()
     assert 'hasChunkAt(pos)' in server and 'target.getBlockPos().equals(pos)' in server
-    assert '200_000_000L' in server and 'ClientPlayNetworking.canSend' in (JAVA/'platform/fabric/FabricClient.java').read_text()
+    assert '200_000_000L' in server and 'ClientPlayNetworking.canSend' in client
     assert 'firstSerial' in client and 'lastResponse' in client and 'targetState' in client
-    resources=(JAVA/'inspect/FabricResourceInspection.java').read_text()
+    resources=(JAVA/'inspect/ResourceInspection.java').read_text()
     assert 'FluidStorage.SIDED.find' in resources and 'FluidStorage.ITEM' in resources and 'FluidConstants.BUCKET' in resources
     assert 'team.reborn.energy.api.EnergyStorage' in resources and 'getCapacity' in resources
     assert 'Transaction.open' not in resources and '.insert(' not in resources and '.extract(' not in resources
@@ -164,7 +164,7 @@ def test_v081_pet_asset_and_compat():
     assert data[:8]==b'\x89PNG\r\n\x1a\n' and data[16:24]==bytes.fromhex('0000001000000010')
     assert 'PET("pet_vision"' in (JAVA/'hud/EyeHud.java').read_text()
     assert 'IndicatorStyle indicatorStyle = IndicatorStyle.ICONS' in (JAVA/'config/EyeConfig.java').read_text()
-    resources=(JAVA/'inspect/FabricResourceInspection.java').read_text()
+    resources=(JAVA/'inspect/ResourceInspection.java').read_text()
     assert 'FluidStorage.SIDED.find(level,pos,null)' in resources and 'lookup.find(level,pos,null)' in resources
     local=(JAVA/'inspect/LocalInspectProviders.java').read_text()
     assert 'catch (RuntimeException | LinkageError failure)' in local and 'out.addAll(lines)' in local

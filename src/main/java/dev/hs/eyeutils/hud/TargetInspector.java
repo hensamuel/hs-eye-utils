@@ -1,7 +1,5 @@
 package dev.hs.eyeutils.hud;
 
-import dev.hs.eyeutils.platform.PlatformServices;
-
 import static dev.hs.eyeutils.i18n.Lang.tr;
 import dev.hs.eyeutils.config.ConfigManager;
 import dev.hs.eyeutils.config.EyeConfig;
@@ -11,6 +9,9 @@ import dev.hs.eyeutils.inspect.MachineReading;
 import dev.hs.eyeutils.inspect.LocalInspectProviders;
 import dev.hs.eyeutils.inspect.ResourceInspection;
 import dev.hs.eyeutils.mixin.MiningProgressAccessor;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -31,7 +32,7 @@ import java.util.Locale;
 /** Read-only target HUD. Server-only machine details are consumed through InspectClient. */
 public final class TargetInspector {
     private TargetInspector() {}
-    private static final boolean JADE_PRESENT=PlatformServices.get().isModLoaded("jade");
+    private static final boolean JADE_PRESENT=FabricLoader.getInstance().isModLoaded("jade");
     private static ItemStack lastItem=ItemStack.EMPTY;
     private static Object itemWorld;
     private static long lastItemTime;
@@ -44,6 +45,11 @@ public final class TargetInspector {
         int height(){return !icon.isEmpty()?18:fraction>=0?15:11;}
     }
     public record Panel(String title,ItemStack icon,List<Line> lines,String mod,float hp,float maxHp,float absorption,int armor,float mining) {}
+    public static void register(){
+        HudElementRegistry.attachElementAfter(VanillaHudElements.TITLE_AND_SUBTITLE,
+            Identifier.fromNamespaceAndPath("hs_eye_utils","target_inspector"),(g,delta)->draw(g));
+
+    }
     private static List<MachineReading> itemDetails(ItemStack stack){
         if(queryingItem)return List.of();
         var mc=Minecraft.getInstance(); long now=System.nanoTime();
@@ -55,7 +61,7 @@ public final class TargetInspector {
         }
         return lastItemLines;
     }
-    public static void draw(GuiGraphicsExtractor g){
+    private static void draw(GuiGraphicsExtractor g){
         var mc=Minecraft.getInstance();var cfg=ConfigManager.get();var c=cfg.inspector;
         if(!c.enabled||JADE_PRESENT||mc.player==null||mc.level==null||mc.gui.hud.isHidden()||mc.gui.screen()!=null)return;
         if((dev.hs.eyeutils.compat.ModCompat.POLICY.fixed()&&cfg.freeCamera.enabled)||cfg.orbitCamera.enabled||cfg.cinematic.enabled)return;
@@ -155,7 +161,7 @@ public final class TargetInspector {
             default -> r.label();
         };
     }
-    private static String modName(Identifier id){String ns=id.getNamespace();return ns.equals("minecraft")?"Minecraft":PlatformServices.get().modName(ns);}
+    private static String modName(Identifier id){String ns=id.getNamespace();return ns.equals("minecraft")?"Minecraft":FabricLoader.getInstance().getModContainer(ns).map(m->m.getMetadata().getName()).orElse(ns);}
     private static Panel trim(Panel p,int height){
         var rows=new ArrayList<>(p.lines()); boolean removed=false;
         while(!rows.isEmpty()&&(rows.size()>10||panelHeight(new Panel(p.title(),p.icon(),rows,p.mod(),p.hp(),p.maxHp(),p.absorption(),p.armor(),p.mining()))>height-8)) {rows.removeLast();removed=true;}

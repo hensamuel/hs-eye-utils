@@ -1,13 +1,12 @@
 package dev.hs.eyeutils.compat;
 
-import dev.hs.eyeutils.platform.PlatformServices;
-
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.chat.Component;
 
 /** Client-side, immutable for this launch. No external mod classes are linked. */
 public final class ModCompat {
     private ModCompat() {}
-    public static final CompatibilityPolicy POLICY = CompatibilityPolicy.detect(PlatformServices.get()::isModLoaded);
+    public static final CompatibilityPolicy POLICY = CompatibilityPolicy.detect(FabricLoader.getInstance()::isModLoaded);
     public static Component delegated(String provider) {
         return Component.translatable("heu.compat.delegated", provider);
     }

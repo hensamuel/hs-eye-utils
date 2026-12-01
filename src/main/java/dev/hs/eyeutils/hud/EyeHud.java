@@ -4,6 +4,8 @@ import dev.hs.eyeutils.compat.ModCompat;
 import dev.hs.eyeutils.config.ConfigManager;
 import dev.hs.eyeutils.config.EyeConfig;
 import dev.hs.eyeutils.features.ZoomFeature;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -30,13 +32,17 @@ public final class EyeHud {
             case CINEMA -> c.cinematic.enabled;
         };}
     }
+    public static void register() {
+        HudElementRegistry.attachElementAfter(VanillaHudElements.TITLE_AND_SUBTITLE,
+                Identifier.fromNamespaceAndPath("hs_eye_utils", "overlay"), EyeHud::draw);
+    }
     public static String color(Indicator i, EyeConfig.Hud c) {
         return c.colorMode == EyeConfig.IndicatorColorMode.UNIFIED ? c.indicatorColor : c.featureColors.getOrDefault(i.id,i.defaultColor);
     }
     public static int rowWidth(int size,int count) {return count==0?0:count*(size+3)-3;}
     public static int x(int width,int count,EyeConfig.Hud c) {return Math.clamp((int)(width*c.activeX),2,Math.max(2,width-rowWidth(c.indicatorSize,count)-2));}
     public static int y(int height,EyeConfig.Hud c) {return Math.clamp((int)(height*c.activeY),2,Math.max(2,height-c.indicatorSize-2));}
-    public static void draw(GuiGraphicsExtractor g,DeltaTracker ignored) {
+    private static void draw(GuiGraphicsExtractor g,DeltaTracker ignored) {
         Minecraft mc=Minecraft.getInstance();
         if(mc.player==null || mc.gui.hud.isHidden()) return;
         var cfg=ConfigManager.get();

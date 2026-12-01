@@ -1,7 +1,5 @@
 package dev.hs.eyeutils.ui;
 
-import dev.hs.eyeutils.platform.PlatformServices;
-
 import dev.hs.eyeutils.compat.ModCompat;
 import static dev.hs.eyeutils.i18n.Lang.tr;
 import dev.hs.eyeutils.config.ConfigManager;
@@ -149,7 +147,7 @@ public final class EyeSettingsScreen extends Screen {
                 slider(1,4,tr("heu.text.pitch_custom_4d856"),()->cfg.cinematic.pitchOffset,v->cfg.cinematic.pitchOffset=v,-80,80);
             }
             case INSPECT -> {
-                if (PlatformServices.get().isModLoaded("jade")) { delegated(0,0,"Jade"); break; }
+                if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jade")) { delegated(0,0,"Jade"); break; }
                 toggle(0,0,"Eye Inspect",()->cfg.inspector.enabled,v->cfg.inspector.enabled=v);
                 toggle(0,1,tr("heu.text.blocos_2478d"),()->cfg.inspector.blocks,v->cfg.inspector.blocks=v);
                 toggle(0,2,tr("heu.text.entidades_7c42e"),()->cfg.inspector.entities,v->cfg.inspector.entities=v);

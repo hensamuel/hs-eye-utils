@@ -1,11 +1,10 @@
 package dev.hs.eyeutils.config;
 
-import dev.hs.eyeutils.platform.PlatformServices;
-
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.fabricmc.loader.api.FabricLoader;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -16,7 +15,7 @@ import java.nio.file.StandardCopyOption;
 public final class ConfigManager {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Gson COMPACT = new Gson();
-    private static final Path PATH = PlatformServices.get().configDirectory().resolve("hs-eye-utils.json");
+    private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("hs-eye-utils.json");
     private static final int MAX_BYTES = 1024 * 1024;
     private static EyeConfig config = new EyeConfig();
     private ConfigManager() {}
