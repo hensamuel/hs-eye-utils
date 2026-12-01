@@ -28,8 +28,12 @@ def test_server_optional_and_sodium_optional():
     assert 'sodium:config_api_user' in mod['entrypoints']
     assert 'sodium' not in mod['depends']
     build=source('build.gradle')
-    assert 'compileOnly(' in build and 'maven.modrinth:sodium:' in build
-    assert "gradleProperty('testSodium')" in build
+    assert 'maven.modrinth' not in build and 'compileOnly(' not in build and 'testSodium' not in build
+    assert mod['entrypoints']['sodium:config_api_user'][0]['adapter'] == 'heu_optional_sodium'
+    assert mod['languageAdapters']['heu_optional_sodium'].endswith('SodiumLanguageAdapter')
+    assert 'Proxy.newProxyInstance' in (JAVA/'sodium/SodiumLanguageAdapter.java').read_text()
+    for p in JAVA.rglob('*.java'):
+        assert 'import net.caffeinemc.mods.sodium.' not in p.read_text(), p
 
 
 def test_mixins_present():
@@ -76,7 +80,7 @@ def test_zoom_hud_and_menu():
     assert 'DataComponents.FOOD' in food and 'food.saturation()' in food
     assert 'HudElementRegistry.attachElementAfter' in (JAVA/'platform/fabric/FabricClient.java').read_text()
     assert 'new HudLayoutScreen(this)' in menu and 'new PetSelectionScreen(this)' in menu
-    assert '.createExternalPage()' in sodium and '.setColorTheme' in sodium
+    assert 'getMethod("createExternalPage")' in sodium and 'getMethod("setColorTheme", colorApi)' in sodium
     for key in ['config','night_vision','pet_vision','zoom','free_camera','orbit_camera','cinematic_camera','fov']:
         assert f'key("{key}"' in client
         for locale in ('pt_br','en_us'):
@@ -88,7 +92,7 @@ def test_v04_routes_and_hud():
     router=(JAVA/'ui/SettingsRouter.java').read_text()
     bridge=(JAVA/'sodium/SodiumScreenBridge.java').read_text()
     assert 'isModLoaded("sodium")' in router and 'new EyeSettingsScreen' in router
-    assert 'new VideoSettingsScreen' not in router and 'createScreen(parent, options)' in bridge
+    assert 'new VideoSettingsScreen' not in router and 'getMethod("createScreen", Screen.class)' in bridge
     hud=(JAVA/'hud/EyeHud.java').read_text(); food=(JAVA/'hud/FoodPreview.java').read_text()
     assert 'indicatorSize' in hud and 'featureColors' in hud and 'else dot(' in hud
     assert 'getOffhandItem()' in food and 'getSaturationLevel()' in food and 'Math.min(target,saturation+food.saturation())' in food
@@ -138,7 +142,7 @@ def test_v07_inspect_pipeline():
     assert 'hs_eye_utils.inspect.furnaceSlots' in server
     assert 'showWorldFluids' in inspect and 'keyShift.isDown()' in inspect
     assert 'line.fraction()' in inspect and 'itemLine(reading)' in inspect
-    assert "file('libs/sodium-fabric-0.9.3+mc26.3.jar')" in source('build.gradle')
+    assert 'maven.modrinth' not in source('build.gradle')
     assert 'InspectorDetailsScreen' in (JAVA/'ui/EyeSettingsScreen.java').read_text()
 
 def test_v071_language_camera_and_zoom():

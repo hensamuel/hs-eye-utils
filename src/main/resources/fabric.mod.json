@@ -1,4 +1,3 @@
-
 {
   "schemaVersion": 1,
   "id": "hs_eye_utils",
@@ -15,7 +14,10 @@
       "dev.hs.eyeutils.platform.fabric.FabricClient"
     ],
     "sodium:config_api_user": [
-      "dev.hs.eyeutils.sodium.SodiumIntegration"
+      {
+        "adapter": "heu_optional_sodium",
+        "value": "config"
+      }
     ],
     "main": [
       "dev.hs.eyeutils.inspect.InspectServer"
@@ -36,5 +38,8 @@
   "icon": "assets/hs_eye_utils/icon.png",
   "contributors": [
     "squeek502 (AppleSkin saturation artwork)"
-  ]
+  ],
+  "languageAdapters": {
+    "heu_optional_sodium": "dev.hs.eyeutils.sodium.SodiumLanguageAdapter"
+  }
 }

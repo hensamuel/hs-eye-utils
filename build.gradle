@@ -4,25 +4,11 @@ plugins {
 base { archivesName = project.archives_base_name }
 group = project.maven_group
 version = project.version
-repositories {
-    exclusiveContent {
-        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
-        filter { includeGroup 'maven.modrinth' }
-    }
-}
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    // API entrypoint is optional at runtime. No Sodium code is loaded unless Sodium requests it.
-    def localSodium = file('libs/sodium-fabric-0.9.3+mc26.3.jar')
-    def manualSodium = file('run/mods/sodium-fabric-0.9.3+mc26.3.jar')
-    def compileSodium = localSodium.exists() ? localSodium : manualSodium
-    compileOnly(compileSodium.exists() ? files(compileSodium) : "maven.modrinth:sodium:mc26.3-0.9.3-fabric")
-    // Add Sodium to the development client only when explicitly requested.
-    if (!manualSodium.exists() && providers.gradleProperty('testSodium').map { it.toBoolean() }.getOrElse(false)) {
-        runtimeOnly(localSodium.exists() ? files(localSodium) : "maven.modrinth:sodium:mc26.3-0.9.3-fabric")
-    }
+    // Sodium is discovered only at runtime; no compile or download dependency.
 }
 processResources {
     inputs.property 'version', project.version

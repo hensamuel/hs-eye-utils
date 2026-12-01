@@ -17,7 +17,7 @@
   <img alt="Unlicense" src="https://img.shields.io/badge/License-Unlicense-lightgrey">
 </p>
 
-**HS Eye Utils** é um mod de utilidades visuais, câmeras e interface para Minecraft Java Edition. Personalize sua experiência sem depender de vários mods para cada função. O menu nativo funciona com ou sem Sodium.
+**HS Eye Utils** é um mod de utilidades visuais, câmeras e interface para Minecraft Java Edition. Personalize sua experiência sem depender de vários mods para cada função. O menu nativo funciona com ou sem Sodium. Nenhum build depende do Sodium ou do Maven Modrinth.
 
 **Versão 1.1.0:** primeira versão estável com Fabric, NeoForge e Forge, após validação inicial em jogo nos três modloaders. Consulte as [notas da versão](docs/CHANGELOG-1.1.0.md).
 
@@ -73,7 +73,7 @@ Alguns atalhos são omitidos quando a função é delegada a outro mod.
 
 | Mod opcional | Integração |
 |---|---|
-| Sodium | Atalho na interface de vídeo no Fabric. O menu nativo funciona independentemente do Sodium nos três loaders. |
+| Sodium | Atalho opcional na interface de vídeo no Fabric, resolvido em execução. O menu nativo e a compilação são independentes do Sodium nos três loaders. |
 | Jade | Eye Inspect deixa de renderizar e consultar dados; Jade assume a inspeção. |
 | Zoomify | Assume o zoom. |
 | AppleSkin | Assume a prévia de alimentação e saturação. |

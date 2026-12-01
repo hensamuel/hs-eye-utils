@@ -13,7 +13,7 @@
 | NeoForge | 26.3.0.118 |
 | Forge | 26.3-66.1.8 |
 | ForgeGradle | 7.0.41 |
-| Sodium para compilação/teste opcional | 0.9.3 + MC 26.3 |
+| Sodium (somente teste opcional em execução) | 0.9.3 + MC 26.3 |
 
 `gradle.properties` e `gradle/wrapper/gradle-wrapper.properties` são as fontes de verdade. O Wrapper resolve a distribuição Gradle; não é necessário instalar Gradle global. A primeira compilação exige acesso aos repositórios de dependências.
 
@@ -74,13 +74,7 @@ No Windows use `gradlew.bat`. Mantenha JDK 25 como padrão; o download de assets
 
 ## Sodium e outros mods
 
-O build procura Sodium em `libs/sodium-fabric-0.9.3+mc26.3.jar`, depois em `run/mods/`, ou resolve via Maven Modrinth. É compileOnly por padrão. Para testar com Sodium, coloque o JAR em run/mods ou use:
-
-```bash
-./gradlew runClient -PtestSodium=true
-```
-
-Não duplique a mesma dependência. Para testar sem Sodium, retire-o de run/mods e omita a propriedade. Mods extras compatíveis com Fabric/Minecraft 26.3 podem ficar em run/mods; não inclua mundos, caches ou JARs de terceiros em commits.
+O build não resolve nem baixa Sodium. O menu nativo é independente e funciona nos três loaders. No Fabric, um adaptador opcional resolve a API do Sodium apenas quando ele estiver instalado. Para testar essa integração, coloque manualmente um JAR compatível em `run/mods/` e execute `./gradlew runClient`. Para testar sem Sodium, retire esse JAR. Não inclua mundos, caches ou JARs de terceiros em commits.
 
 ## Diagnóstico rápido
 
