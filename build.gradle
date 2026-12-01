@@ -4,6 +4,15 @@ plugins {
 base { archivesName = project.archives_base_name }
 group = project.maven_group
 version = project.version
+// Treat compiled classes and processed resources as one mod in dev launches.
+// Fabric Loader must see the language adapter before initializing entrypoints.
+loom {
+    mods {
+        "hs_eye_utils" {
+            sourceSet sourceSets.main
+        }
+    }
+}
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
