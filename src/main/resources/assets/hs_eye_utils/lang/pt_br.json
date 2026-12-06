@@ -396,5 +396,8 @@
   "heu.tip.timeline": "Edite o tempo e a suavização de entrada e saída do zoom.",
   "heu.tip.done": "Salvar e retornar à tela anterior.",
   "heu.tip.appearance": "Personalize posição, largura e cores do painel.",
-  "heu.tip.details": "Escolha quais informações extras aparecem no painel."
+  "heu.tip.details": "Escolha quais informações extras aparecem no painel.",
+  "heu.inspect.create.rotation": "Rotação",
+  "heu.inspect.create.status": "Estado",
+  "heu.inspect.create.overstressed": "Sobrecarga mecânica"
 }

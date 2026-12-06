@@ -396,5 +396,8 @@
   "heu.tip.timeline": "Edita la duración y suavizado de entrada y salida del zoom.",
   "heu.tip.done": "Guardar y volver a la pantalla anterior.",
   "heu.tip.appearance": "Personaliza posición, ancho y colores del panel.",
-  "heu.tip.details": "Elige la información adicional del panel."
+  "heu.tip.details": "Elige la información adicional del panel.",
+  "heu.inspect.create.rotation": "Rotación",
+  "heu.inspect.create.status": "Estado",
+  "heu.inspect.create.overstressed": "Sobrecarga mecánica"
 }

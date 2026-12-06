@@ -60,19 +60,29 @@ public final class InspectServerLogic {
             }
         }
         // Avoid exposing any storage values on a locked vanilla container.
-        if(!(level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.BaseContainerBlockEntity container) || !container.isLocked())lines.addAll(ResourceInspection.block(level,pos,target.getDirection()));
+        var be=level.getBlockEntity(pos);
+        boolean modStorage=Boolean.parseBoolean(System.getProperty("hs_eye_utils.inspect.modContainers",Boolean.toString(!dedicated)));
+        if(!(be instanceof net.minecraft.world.level.block.entity.BaseContainerBlockEntity container) || !container.isLocked()) {
+            lines.addAll(CreateInspection.kinetics(be));
+            var resources=ResourceInspection.block(level,pos,target.getDirection());
+            lines.addAll(resources);
+            // Never duplicate a standard fluid provider. Private Create storage requires the same opt-in.
+            if(modStorage && resources.stream().noneMatch(r->r.kind()==MachineReading.Kind.FLUID))
+                lines.addAll(CreateInspection.fluids(level,pos,target.getDirection()));
+        }
         String details=MachineReading.encode(lines);
         boolean containers=Boolean.parseBoolean(System.getProperty("hs_eye_utils.inspect.containers",Boolean.toString(!dedicated)));
         var preview=containers&&request.containers()?ContainerInspection.read(player,pos):ContainerReading.NONE;
         // Capabilities describe automation, not player permissions. Dedicated servers
         // must explicitly enable previews of third-party storage.
-        boolean modStorage=Boolean.parseBoolean(System.getProperty("hs_eye_utils.inspect.modContainers",Boolean.toString(!dedicated)));
-        var be=level.getBlockEntity(pos);
         if(containers&&modStorage&&request.containers()&&preview.size()==0
             &&!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).getNamespace().equals("minecraft")
             &&!(be instanceof net.minecraft.world.level.block.entity.BaseContainerBlockEntity)
             &&!(be instanceof net.minecraft.world.RandomizableContainer))
-            preview=ResourceInspection.inventory(level,pos,target.getDirection());
+            {
+                preview=ResourceInspection.inventory(level,pos,target.getDirection());
+                if(preview.size()==0) preview=CreateInspection.inventory(level,pos,target.getDirection());
+            }
         reply.accept(new InspectProtocol.Response(pos,request.serial(),details,preview.encode()));
     }
 }

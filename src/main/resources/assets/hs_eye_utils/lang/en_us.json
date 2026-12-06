@@ -396,5 +396,8 @@
   "heu.tip.timeline": "Edit zoom-in and zoom-out duration and easing.",
   "heu.tip.done": "Save and return to the previous screen.",
   "heu.tip.appearance": "Customize panel position, width and colors.",
-  "heu.tip.details": "Choose which extra information the panel displays."
+  "heu.tip.details": "Choose which extra information the panel displays.",
+  "heu.inspect.create.rotation": "Rotation",
+  "heu.inspect.create.status": "Status",
+  "heu.inspect.create.overstressed": "Overstressed"
 }

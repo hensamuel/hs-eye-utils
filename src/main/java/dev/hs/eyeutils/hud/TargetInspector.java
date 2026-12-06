@@ -152,7 +152,7 @@ public final class TargetInspector {
         var stack=new ItemStack(item);
         return new Line(readingLabel(r)+": "+stack.getHoverName().getString()+" ×"+r.amount(),r.color(),-1,stack);
     }
-    private static String readingText(MachineReading r){return readingLabel(r)+": "+r.value();}
+    private static String readingText(MachineReading r){return readingLabel(r)+": "+(r.value().startsWith("heu.inspect.create.")?tr(r.value()):r.value());}
     private static String readingLabel(MachineReading r){
         if(r.kind()==MachineReading.Kind.FLUID&&!r.label().equals("fluid.empty")){
             var id=Identifier.tryParse(r.label());
@@ -172,7 +172,7 @@ public final class TargetInspector {
             case "slot.output", "Saída" -> tr("heu.text.saida_df095");
             case "fluid.empty", "Vazio" -> tr("heu.text.vazio_bc0fb");
             case "resource.energy", "Energia" -> tr("heu.text.energia_60dd7");
-            default -> r.label();
+            default -> r.label().startsWith("heu.inspect.create.")?tr(r.label()):r.label();
         };
     }
     private static String modName(Identifier id){String ns=id.getNamespace();return ns.equals("minecraft")?"Minecraft":PlatformServices.get().modName(ns);}

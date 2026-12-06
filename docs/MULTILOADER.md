@@ -42,3 +42,7 @@ Desde 1.1.0-dev, nenhum loader exige Sodium para compilar ou executar. O Fabric 
 ## Critérios para a primeira publicação externa
 
 A v1.0.0 permanece apenas no GitHub. A v1.1.0 será a primeira publicação no Modrinth e CurseForge, após aprovação explícita do autor. Antes de promover a development: validar inicialização com e sem mods opcionais, Eye Inspect em singleplayer e multiplayer, câmeras (incluindo elytra e montarias), HUD, menus, metadados HS_Artist e os três JARs com a nomenclatura `+mc26.3-<loader>`. A compilação aprovada não substitui testes em jogo.
+
+## Mods de conteúdo: Create Fly e outros
+
+Adaptador opcional de leitura para [Create Fly 26.3](https://github.com/ZurrTum/Create-Fly/tree/26.3), baseado nos métodos públicos `getSpeed`, `isOverStressed`, `ItemInventoryProvider` e `FluidInventoryProvider`. Dados cinéticos são consultados pelo servidor; inventários e fluidos próprios são fallback somente quando a API padrão não fornece a categoria correspondente, sob o opt-in de armazenamento de mods. O protocolo permanece limitado a seis medições/512 caracteres e 54 slots. Não há integração com campos privados, progresso de receitas, contraptions móveis ou stress numérico. Tanques vazios sem capacidade verificável não são inventados. A compatibilidade com o Create original e ports não foi certificada. Testes em jogo pendentes. Voxy: coexistência já testada pelo autor; não há mudança de política gráfica sem uma regressão reproduzida.
