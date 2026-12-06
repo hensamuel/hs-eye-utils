@@ -399,5 +399,13 @@
   "heu.tip.details": "Choose which extra information the panel displays.",
   "heu.inspect.create.rotation": "Rotation",
   "heu.inspect.create.status": "Status",
-  "heu.inspect.create.overstressed": "Overstressed"
+  "heu.inspect.create.overstressed": "Overstressed",
+  "heu.inspect.tech.progress": "Progress",
+  "heu.inspect.tech.network": "ME network",
+  "heu.inspect.tech.active": "Active",
+  "heu.inspect.tech.inactive": "Inactive",
+  "heu.inspect.tech.channels": "Channels",
+  "heu.inspect.tech.stress": "Mechanical stress",
+  "heu.inspect.tech.remaining": "Nominal time remaining",
+  "heu.inspect.tech.cycle": "Press cycle"
 }

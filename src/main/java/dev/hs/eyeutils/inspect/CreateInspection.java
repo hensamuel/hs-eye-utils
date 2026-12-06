@@ -41,11 +41,52 @@ final class CreateInspection {
             if (Boolean.TRUE.equals(type.getMethod("isOverStressed").invoke(be)))
                 out.add(new MachineReading(MachineReading.Kind.STATUS, "heu.inspect.create.status",
                     "heu.inspect.create.overstressed", 0, 0));
+            gaugesAndMachines(be, out);
             return List.copyOf(out);
         } catch (ClassNotFoundException ignored) { return List.of(); }
         catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
             warn("kinetics", failure); return List.of();
         }
+    }
+    private static void gaugesAndMachines(BlockEntity be, List<MachineReading> out) {
+        try {
+            Class<?> gauge = optional(FLY + "content.kinetics.gauge.StressGaugeBlockEntity", be);
+            if (gauge.isInstance(be)) {
+                double used = ((Number)gauge.getMethod("getNetworkStress").invoke(be)).doubleValue();
+                double max = ((Number)gauge.getMethod("getNetworkCapacity").invoke(be)).doubleValue();
+                if (Double.isFinite(used) && Double.isFinite(max) && used >= 0 && max > 0
+                        && used < Long.MAX_VALUE / 100.0 && max < Long.MAX_VALUE / 100.0) {
+                    out.add(new MachineReading(MachineReading.Kind.STATUS, "heu.inspect.tech.stress",
+                        String.format(Locale.ROOT, "%.2f / %.2f SU", used, max),
+                        Math.round(used * 100), Math.round(max * 100)));
+                }
+            }
+        } catch (ClassNotFoundException ignored) {}
+        catch (ReflectiveOperationException | RuntimeException | LinkageError failure) { warn("stress gauge", failure); }
+        try {
+            Class<?> mixer = optional(FLY + "content.kinetics.mixer.MechanicalMixerBlockEntity", be);
+            if (mixer.isInstance(be) && mixer.getField("running").getBoolean(be)) {
+                int left = mixer.getField("processingTicks").getInt(be);
+                if (left > 0) out.add(new MachineReading(MachineReading.Kind.STATUS, "heu.inspect.tech.remaining",
+                    String.format(Locale.ROOT, "%.1f s", left / 20.0), 0, 0));
+            }
+        } catch (ClassNotFoundException ignored) {}
+        catch (ReflectiveOperationException | RuntimeException | LinkageError failure) { warn("mixer", failure); }
+        try {
+            Class<?> press = optional(FLY + "content.kinetics.press.MechanicalPressBlockEntity", be);
+            if (press.isInstance(be)) {
+                Object behavior = press.getMethod("getPressingBehaviour").invoke(be);
+                Class<?> type = optional(FLY + "content.kinetics.press.PressingBehaviour", be);
+                if (behavior != null && type.isInstance(behavior) && type.getField("running").getBoolean(behavior)) {
+                    int ticks = type.getField("runningTicks").getInt(behavior);
+                    int total = type.getField("CYCLE").getInt(null);
+                    if (ticks >= 0 && total > 0 && ticks <= total)
+                        out.add(new MachineReading(MachineReading.Kind.PROCESS, "heu.inspect.tech.cycle",
+                            Math.round(ticks * 100.0 / total) + "%", ticks, total));
+                }
+            }
+        } catch (ClassNotFoundException ignored) {}
+        catch (ReflectiveOperationException | RuntimeException | LinkageError failure) { warn("press", failure); }
     }
     private static Object storage(Level level, BlockPos pos, Direction face, String providerName, String method)
         throws ReflectiveOperationException {

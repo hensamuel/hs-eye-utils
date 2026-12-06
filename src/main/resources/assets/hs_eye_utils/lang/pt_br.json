@@ -399,5 +399,13 @@
   "heu.tip.details": "Escolha quais informações extras aparecem no painel.",
   "heu.inspect.create.rotation": "Rotação",
   "heu.inspect.create.status": "Estado",
-  "heu.inspect.create.overstressed": "Sobrecarga mecânica"
+  "heu.inspect.create.overstressed": "Sobrecarga mecânica",
+  "heu.inspect.tech.progress": "Progresso",
+  "heu.inspect.tech.network": "Rede ME",
+  "heu.inspect.tech.active": "Ativa",
+  "heu.inspect.tech.inactive": "Inativa",
+  "heu.inspect.tech.channels": "Canais",
+  "heu.inspect.tech.stress": "Carga mecânica",
+  "heu.inspect.tech.remaining": "Tempo nominal restante",
+  "heu.inspect.tech.cycle": "Ciclo da prensa"
 }

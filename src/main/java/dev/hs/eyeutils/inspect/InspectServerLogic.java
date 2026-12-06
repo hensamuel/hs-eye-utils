@@ -62,8 +62,10 @@ public final class InspectServerLogic {
         // Avoid exposing any storage values on a locked vanilla container.
         var be=level.getBlockEntity(pos);
         boolean modStorage=Boolean.parseBoolean(System.getProperty("hs_eye_utils.inspect.modContainers",Boolean.toString(!dedicated)));
-        if(!(be instanceof net.minecraft.world.level.block.entity.BaseContainerBlockEntity container) || !container.isLocked()) {
+        boolean machineAllowed=TechnologyInspection.allows(player,be);
+        if(machineAllowed && (!(be instanceof net.minecraft.world.level.block.entity.BaseContainerBlockEntity container) || !container.isLocked())) {
             lines.addAll(CreateInspection.kinetics(be));
+            if(modStorage) lines.addAll(TechnologyInspection.read(be,target.getDirection()));
             var resources=ResourceInspection.block(level,pos,target.getDirection());
             lines.addAll(resources);
             // Never duplicate a standard fluid provider. Private Create storage requires the same opt-in.
@@ -72,10 +74,10 @@ public final class InspectServerLogic {
         }
         String details=MachineReading.encode(lines);
         boolean containers=Boolean.parseBoolean(System.getProperty("hs_eye_utils.inspect.containers",Boolean.toString(!dedicated)));
-        var preview=containers&&request.containers()?ContainerInspection.read(player,pos):ContainerReading.NONE;
+        var preview=machineAllowed&&containers&&request.containers()?ContainerInspection.read(player,pos):ContainerReading.NONE;
         // Capabilities describe automation, not player permissions. Dedicated servers
         // must explicitly enable previews of third-party storage.
-        if(containers&&modStorage&&request.containers()&&preview.size()==0
+        if(machineAllowed&&containers&&modStorage&&request.containers()&&preview.size()==0
             &&!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).getNamespace().equals("minecraft")
             &&!(be instanceof net.minecraft.world.level.block.entity.BaseContainerBlockEntity)
             &&!(be instanceof net.minecraft.world.RandomizableContainer))
