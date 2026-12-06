@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Optional Create Fly 26.3 adapter. Public read methods only; no mandatory mod linkage. */
+/** Optional Create adapter. Public read access only; no mandatory mod linkage. */
 final class CreateInspection {
     private CreateInspection() {}
     private static final String FLY = "com.zurrtum.create.";
@@ -27,26 +27,47 @@ final class CreateInspection {
     }
     private static void warn(String area, Throwable failure) {
         if (WARNED.add(area)) LOG.log(System.Logger.Level.WARNING,
-            "Eye Inspect: optional Create Fly " + area + " adapter unavailable", failure);
+             "Eye Inspect: optional Create " + area + " adapter unavailable", failure);
     }
+    // Original Create and ports retain this package in some versions.
+    private static final String ORIGINAL_KINETIC =
+        "com.simibubi.create.content.kinetics.base.KineticBlockEntity";
+
+    private static Class<?> kineticType(BlockEntity be) {
+        // Walk the actual type hierarchy instead of throwing ClassNotFoundException
+        // on every poll of an unrelated block entity.
+        for (Class<?> type = be.getClass(); type != null; type = type.getSuperclass()) {
+            String name = type.getName();
+            if (KINETIC.equals(name) || ORIGINAL_KINETIC.equals(name)) return type;
+        }
+        return null;
+    }
+
     static List<MachineReading> kinetics(BlockEntity be) {
         if (be == null) return List.of();
+        var out = new ArrayList<MachineReading>();
+        Class<?> type;
+        try { type = kineticType(be); }
+        catch (RuntimeException | LinkageError failure) { warn("kinetic type", failure); return List.of(); }
+        if (type == null) return List.of();
+        // A port missing one accessor must not discard the other measurements.
         try {
-            Class<?> type = optional(KINETIC, be);
-            if (!type.isInstance(be)) return List.of();
-            var out = new ArrayList<MachineReading>();
             double rpm = ((Number)type.getMethod("getSpeed").invoke(be)).doubleValue();
             if (Double.isFinite(rpm)) out.add(new MachineReading(MachineReading.Kind.STATUS,
                 "heu.inspect.create.rotation", String.format(Locale.ROOT, "%.2f RPM", rpm), 0, 0));
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+            warn(type.getName() + " speed", failure);
+        }
+        try {
             if (Boolean.TRUE.equals(type.getMethod("isOverStressed").invoke(be)))
                 out.add(new MachineReading(MachineReading.Kind.STATUS, "heu.inspect.create.status",
                     "heu.inspect.create.overstressed", 0, 0));
-            gaugesAndMachines(be, out);
-            return List.copyOf(out);
-        } catch (ClassNotFoundException ignored) { return List.of(); }
-        catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
-            warn("kinetics", failure); return List.of();
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+            warn(type.getName() + " stress", failure);
         }
+        // The specialized gauge, mixer and press contracts are verified for Fly only.
+        if (KINETIC.equals(type.getName())) gaugesAndMachines(be, out);
+        return List.copyOf(out);
     }
     private static void gaugesAndMachines(BlockEntity be, List<MachineReading> out) {
         try {
