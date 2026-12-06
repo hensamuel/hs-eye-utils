@@ -259,8 +259,24 @@ def test_v0131_fixed_camera_vanilla_input():
     assert 'if(!active(mc)||!ConfigManager.get().orbitCamera.cameraRelativeMovement' in orbit
     assert 'moving=false;return input;' in orbit
 
+def test_optional_inspect_boundaries():
+    create=(JAVA/'inspect/CreateInspection.java').read_text()
+    assert 'com.simibubi.create.content.kinetics.base.KineticBlockEntity' in create
+    assert 'type = type.getSuperclass()' in create
+    kinetic=create.split('static List<MachineReading> kinetics(',1)[1].split('private static void gaugesAndMachines',1)[0]
+    assert 'getMethod("getSpeed")' in kinetic and 'getMethod("isOverStressed")' in kinetic
+    assert 'if (KINETIC.equals(type.getName())) gaugesAndMachines(be, out)' in kinetic
+    assert kinetic.count('catch (ReflectiveOperationException | RuntimeException | LinkageError failure)') == 2
+    provider=(JAVA/'inspect/ResourceInspection.java').read_text()
+    for category in ('block','inventory','item'):
+        assert f'read("{category}",' in provider
+    assert 'result != null ? result : fallback' in provider
+    assert 'catch (RuntimeException | LinkageError failure)' in provider
+    assert 'WARNED.add(key)' in provider
+
+
 if __name__=='__main__':
     for func in [test_json_valid,test_server_optional_and_sodium_optional,test_mixins_present,
-                 test_pets_local_and_selected,test_cameras,test_zoom_hud_and_menu,test_v04_routes_and_hud,test_v06_inspector_and_assets,test_v061_inspector,test_v07_inspect_pipeline,test_v071_language_camera_and_zoom,test_v081_pet_asset_and_compat,test_v082_dual_menu_and_icons,test_v090_compatibility_and_saturation_art,test_v0100_features,test_v0131_fixed_camera_vanilla_input]:
+                 test_pets_local_and_selected,test_cameras,test_zoom_hud_and_menu,test_v04_routes_and_hud,test_v06_inspector_and_assets,test_v061_inspector,test_v07_inspect_pipeline,test_v071_language_camera_and_zoom,test_v081_pet_asset_and_compat,test_v082_dual_menu_and_icons,test_v090_compatibility_and_saturation_art,test_v0100_features,test_v0131_fixed_camera_vanilla_input,test_optional_inspect_boundaries]:
         func();print('PASS',func.__name__)
     print('Static checks passed. This is NOT a Gradle build or Minecraft runtime test.')
