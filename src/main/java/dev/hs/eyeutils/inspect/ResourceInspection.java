@@ -14,15 +14,34 @@ public final class ResourceInspection {
         default ContainerReading inventory(Level level, BlockPos pos, Direction face) { return ContainerReading.NONE; }
     }
     private static volatile Provider provider;
+    private static final System.Logger LOG = System.getLogger(ResourceInspection.class.getName());
+    private static final java.util.Set<String> WARNED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     public static void install(Provider value) { provider = java.util.Objects.requireNonNull(value); }
+
+    // The outer boundary also protects against linkage failures before a loader's
+    // individual capability guards can run (e.g. a missing transfer API).
+    private static <T> T read(String category, T fallback, java.util.function.Function<Provider,T> query) {
+        var p = provider;
+        if (p == null) return fallback;
+        try {
+            T result = query.apply(p);
+            return result != null ? result : fallback;
+        } catch (RuntimeException | LinkageError failure) {
+            String key = p.getClass().getName() + ":" + category;
+            if (WARNED.add(key)) LOG.log(System.Logger.Level.WARNING,
+                "Eye Inspect: optional resource provider unavailable: " + key, failure);
+            return fallback;
+        }
+    }
+
     public static List<MachineReading> block(Level level, BlockPos pos, Direction face) {
-        var p = provider; return p == null ? List.of() : p.block(level,pos,face);
+        return read("block", List.of(), p -> p.block(level,pos,face));
     }
     public static ContainerReading inventory(Level level, BlockPos pos, Direction face) {
-        var p=provider; if(p==null)return ContainerReading.NONE;
-        try { return p.inventory(level,pos,face); } catch (RuntimeException | LinkageError failure) { return ContainerReading.NONE; }
+        return read("inventory", ContainerReading.NONE, p -> p.inventory(level,pos,face));
     }
     public static List<MachineReading> item(ItemStack stack) {
-        var p = provider; return p == null ? List.of() : p.item(stack);
+        return read("item", List.of(), p -> p.item(stack));
     }
 }
