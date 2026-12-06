@@ -5,7 +5,7 @@
   "name": "HS Eye Utils",
   "description": "Client vision and camera utilities with optional read-only Eye Inspect server support.",
   "authors": [
-    "HS"
+    "HS_Artist"
   ],
   "license": "Unlicense",
   "environment": "*",

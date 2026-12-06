@@ -5,8 +5,9 @@ license="Unlicense"
 modId="hs_eye_utils"
 version="${version}"
 displayName="HS Eye Utils"
+authors="HS_Artist"
 displayTest="IGNORE_ALL_VERSION"
-description="Utilidades visuais e de câmera para o cliente; consultas remotas do Eye Inspect ainda não disponíveis."
+description="Utilidades visuais, câmeras e HUD; Eye Inspect com consultas opcionais de leitura."
 [[dependencies.hs_eye_utils]]
 modId="forge"
 mandatory=true

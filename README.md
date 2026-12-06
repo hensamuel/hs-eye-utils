@@ -4,6 +4,7 @@
 
 <h1 align="center">HS Eye Utils</h1>
 <p align="center">Seu mundo. Seu ângulo. Sua visão.</p>
+<p align="center">by HS_Artist</p>
 <p align="center">
   <a href="https://github.com/hensamuel/hs-eye-utils/releases">Releases</a> ·
   <a href="#english">English</a> ·
@@ -11,7 +12,7 @@
   <a href="docs/README.md">Documentação</a>
 </p>
 <p align="center">
-  <img alt="Version 1.1.0" src="https://img.shields.io/badge/Version-1.1.0-6300C2">
+  <img alt="Version 1.1.0-dev" src="https://img.shields.io/badge/Version-1.1.0--dev-6300C2">
   <img alt="Minecraft 26.3" src="https://img.shields.io/badge/Minecraft-26.3-578B35">
   <img alt="Fabric, NeoForge e Forge" src="https://img.shields.io/badge/Loaders-Fabric%20%7C%20NeoForge%20%7C%20Forge-D9C5A5">
   <img alt="Unlicense" src="https://img.shields.io/badge/License-Unlicense-lightgrey">
@@ -19,7 +20,7 @@
 
 **HS Eye Utils** é um mod de utilidades visuais, câmeras e interface para Minecraft Java Edition. Personalize sua experiência sem depender de vários mods para cada função. O menu nativo funciona com ou sem Sodium. Nenhum build depende do Sodium ou do Maven Modrinth.
 
-**Versão 1.1.0:** primeira versão estável com Fabric, NeoForge e Forge, após validação inicial em jogo nos três modloaders. Consulte as [notas da versão](docs/CHANGELOG-1.1.0.md).
+**Versão 1.1.0-dev:** em desenvolvimento para Fabric, NeoForge e Forge. A primeira publicação no Modrinth e CurseForge será a 1.1.0 estável, após validação de paridade. A 1.0.0 permanece disponível apenas no GitHub. Consulte as [notas da versão](docs/CHANGELOG-1.1.0.md).
 
 ## Funcionalidades
 
@@ -37,17 +38,17 @@
 
 ## Instalação
 
-Instale Minecraft Java **26.3** com Java 25 e escolha apenas um modloader. Baixe o JAR correspondente em [Releases](https://github.com/hensamuel/hs-eye-utils/releases).
+Instale Minecraft Java **26.3** com Java 25 e escolha apenas um modloader. Após o lançamento da 1.1.0, baixe o JAR correspondente em [Releases](https://github.com/hensamuel/hs-eye-utils/releases).
 
 | Modloader | Arquivo | Dependências |
 |---|---|---|
-| Fabric | `hs-eye-utils-1.1.0-fa.jar` | Fabric Loader 0.20.1 e Fabric API |
-| NeoForge | `hs-eye-utils-1.1.0-nf.jar` | NeoForge 26.3.0.118 |
-| Forge | `hs-eye-utils-1.1.0-fo.jar` | Forge 26.3-66.1.8 |
+| Fabric | `hs-eye-utils-1.1.0+mc26.3-fa.jar` | Fabric Loader 0.20.1 e Fabric API |
+| NeoForge | `hs-eye-utils-1.1.0+mc26.3-nf.jar` | NeoForge 26.3.0.118 |
+| Forge | `hs-eye-utils-1.1.0+mc26.3-fo.jar` | Forge 26.3-66.1.8 |
 
 Coloque somente o JAR do seu modloader na pasta `mods` (e Fabric API no Fabric). Inicie o jogo e pressione **K** para abrir o menu.
 
-O mod funciona no cliente. A integração do menu Sodium, as consultas remotas do Eye Inspect e os provedores de energia/fluidos estão disponíveis no Fabric; ainda não foram portados para Forge/NeoForge. A inspeção local continua disponível nos três. Não há garantia de compatibilidade com servidores dedicados nos novos loaders. Veja [suporte multiplataforma](docs/MULTILOADER.md) e [Eye Inspect](docs/EYE_INSPECT.md).
+O mod funciona no cliente. A integração do menu Sodium está implementada no Fabric; os adaptadores de rede e provedores de inventário, energia e fluidos do Eye Inspect estão implementados nos três loaders e aguardam validação em jogo. Não há garantia de compatibilidade com servidores dedicados nos novos loaders. Veja [suporte multiplataforma](docs/MULTILOADER.md) e [Eye Inspect](docs/EYE_INSPECT.md).
 
 ## Atalhos padrão
 
@@ -108,11 +109,11 @@ Código sob [The Unlicense](LICENSE). O atlas de saturação do AppleSkin perten
 
 ## English
 
-**HS Eye Utils** is a visual, camera and HUD utility mod for Minecraft Java Edition 26.3 for Fabric, NeoForge and Forge. Version 1.1.0 is the first stable multi-loader release.
+**HS Eye Utils** is a visual, camera and HUD utility mod for Minecraft Java Edition 26.3 for Fabric, NeoForge and Forge. Version 1.1.0-dev is under development; the stable 1.1.0 is planned as the first Modrinth and CurseForge release.
 
 Features include night vision, owned-pet highlighting, adjustable zoom up to 128× with a timeline editor, extended FOV, frozen world-space camera, independent third-person camera, cinematic presets and profiles, customizable HUD, food previews and Eye Inspect.
 
-Install the matching `-fa`, `-nf` or `-fo` JAR on Java 25. Fabric also requires Fabric API. Press **K** to open the native settings menu. Sodium menu integration, remote Eye Inspect and fluid/energy providers remain Fabric-only; local inspection works on all three. Dedicated-server compatibility on the new loaders is not established.
+Install the matching `-fa`, `-nf` or `-fo` JAR on Java 25. Fabric also requires Fabric API. Press **K** to open the native settings menu. Sodium menu integration is implemented on Fabric; remote Eye Inspect and inventory/fluid/energy providers are implemented across all three loaders, pending runtime validation. Dedicated-server compatibility on the new loaders is not established.
 
 Default controls: K settings, N night vision, P pets, Z zoom, V FOV, C fixed camera, B free camera, G cinema, I inspect, Left Alt + scroll for third-person distance. All are configurable where available.
 

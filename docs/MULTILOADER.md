@@ -4,9 +4,9 @@ Minecraft Java 26.3 / Java 25. Fabric é a implementação de referência; os tr
 
 | Loader | Build | Situação |
 |---|---|---|
-| Fabric 0.20.1 | `./gradlew build` | Funcional |
-| NeoForge 26.3.0.118 | `./gradlew -p neoforge build` | Funcional |
-| Forge 26.3-66.1.8 | `./gradlew -p forge build` | Funcional |
+| Fabric 0.20.1 | `./gradlew build` | Build aprovado; reteste em jogo pendente |
+| NeoForge 26.3.0.118 | `./gradlew -p neoforge build` | Build aprovado; reteste em jogo pendente |
+| Forge 26.3-66.1.8 | `./gradlew -p forge build` | Build aprovado; reteste em jogo pendente |
 
 ## Arquitetura
 
@@ -14,7 +14,7 @@ Inicialização do cliente, configuração, HUD, mixins e lógica visual são co
 
 ## Paridade funcional — em desenvolvimento
 
-A promoção anterior ocorreu antes da paridade. O núcleo de autorização e leitura do Eye Inspect foi extraído para InspectServerLogic, compartilhado pelos loaders. Os adaptadores de rede opcionais foram adicionados para Forge e NeoForge, ainda aguardando compilação e testes de cliente/servidor. Os provedores de capacidades nativas de energia e fluidos também foram adicionados e aguardam validação. A integração Sodium ainda precisa ser implementada onde houver versão compatível. Nenhuma nova release será publicada por push de branch.
+A promoção anterior ocorreu antes da paridade. O núcleo de autorização e leitura do Eye Inspect foi extraído para InspectServerLogic, compartilhado pelos loaders. Os adaptadores de rede opcionais foram adicionados para Forge e NeoForge, com compilação aprovada, aguardando testes de cliente/servidor. Os provedores de capacidades nativas de inventário, energia e fluidos também foram adicionados e aguardam validação em jogo. A integração Sodium ainda precisa ser implementada onde houver versão compatível. Nenhuma nova release será publicada por push de branch.
 
 ## Limitações
 
@@ -38,3 +38,7 @@ Referência arquitetural: [Jade 26.3 Fabric — UniversalPlugin](https://github.
 ## Independência do Sodium
 
 Desde 1.1.0-dev, nenhum loader exige Sodium para compilar ou executar. O Fabric usa um adaptador de entrypoint e reflexão sobre a API pública de configuração apenas se Sodium estiver instalado. O atalho continua direcionando ao menu nativo; versões incompatíveis da API podem perder o atalho sem tornar Sodium uma dependência. A integração opcional precisa de validação em jogo. NeoForge e Forge mantêm o menu nativo.
+
+## Critérios para a primeira publicação externa
+
+A v1.0.0 permanece apenas no GitHub. A v1.1.0 será a primeira publicação no Modrinth e CurseForge, após aprovação explícita do autor. Antes de promover a development: validar inicialização com e sem mods opcionais, Eye Inspect em singleplayer e multiplayer, câmeras (incluindo elytra e montarias), HUD, menus, metadados HS_Artist e os três JARs com a nomenclatura `+mc26.3-<loader>`. A compilação aprovada não substitui testes em jogo.
