@@ -31,11 +31,26 @@ public final class InspectClient {
     private static Transport transport;
     public static void installTransport(Transport value) { transport = java.util.Objects.requireNonNull(value); }
     private static final InspectServerLogic LOCAL_LOGIC=new InspectServerLogic();
+    private static final System.Logger LOG = System.getLogger(InspectClient.class.getName());
+    private static final java.util.Set<String> WARNED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static void warnTransport(String operation, Throwable failure) {
+        if (WARNED.add(operation)) LOG.log(System.Logger.Level.WARNING,
+            "Eye Inspect: optional network transport " + operation + " failed", failure);
+    }
+    private static boolean remoteAvailable(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<?> type) {
+        try { return transport != null && transport.canSend(type); }
+        catch (RuntimeException | LinkageError failure) {
+            warnTransport("availability", failure); return false;
+        }
+    }
     private static boolean canSend(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<?> type) {
-        return (transport != null && transport.canSend(type)) || Minecraft.getInstance().getSingleplayerServer()!=null;
+        return remoteAvailable(type) || Minecraft.getInstance().getSingleplayerServer()!=null;
     }
     private static void send(Minecraft mc,net.minecraft.network.protocol.common.custom.CustomPacketPayload packet){
-        if(transport!=null&&transport.canSend(packet.type())){transport.send(packet);return;}
+        if(remoteAvailable(packet.type())){
+            try { transport.send(packet); return; }
+            catch (RuntimeException | LinkageError failure) { warnTransport("send", failure); }
+        }
         // Only the integrated server; never query a remote world directly.
         var server=mc.getSingleplayerServer();
         if(server==null||mc.player==null)return;
